@@ -829,7 +829,13 @@ function exampleClient(){
 /* ---------- persistence ---------- */
 function colRef(){return S.db.collection("data/users/"+S.uid);}
 S.unsaved={};
+const LS_KEY="ait-clients";
+function saveLocal(){
+  const out={}; Object.values(S.clients).forEach(x=>{if(!x.example) out[x.id]=x;});
+  try{localStorage.setItem(LS_KEY,JSON.stringify(out));S.localOk=true;}catch(e){if(S.localOk!==false){S.localOk=false;toast("This browser won’t let the tracker save. Keep it open until you’ve exported.");render();}}
+}
 function save(c){
+  if(S.mode==="local"){ if(!c.example) saveLocal(); return Promise.resolve(); }
   if(c.example || S.mode!=="live") return Promise.resolve();
   const body=clone(c);
   S.unsaved[c.id]=c;
@@ -933,7 +939,7 @@ function bar(){
 }
 function banner(){
   const c=cur();
-  if(S.mode==="demo") return `<div class="banner"><b>Preview mode.</b> Saving isn’t available in this view, so you’re looking at an example client. Open the artifact from claude.ai while signed in to keep your own clients.</div>`;
+  if(S.mode==="local") return `<div class="banner"><b>Saved on this device only.</b> ${S.localOk===false?"This browser isn’t saving, so export before you close it.":"Clients stay in this browser. Clearing browser data deletes them, so export a backup now and then."} <button class="btn sm" type="button" data-act="backup">Export backup</button><button class="btn sm" type="button" data-act="restore">Import backup</button><input type="file" id="restoreFile" accept=".json,application/json" hidden></div>`;
   if(c&&c.example) return `<div class="banner"><b>Example client.</b> These sessions are made up and aren’t saved. <button class="btn sm" type="button" data-act="dropExample">Remove example</button></div>`;
   return "";
 }
@@ -1449,9 +1455,11 @@ $app.addEventListener("click",e=>{
       S.draft={date:today(),cue:"i",trials:[],stimuli:sess.stimuli.slice(),notes:"",home:true,phrase:"",step:c.currentStep}; keepDraft();
       toast("Session saved"); render(); break;}
     case "delSess": if(S.confirmDel===b.dataset.id){upd(c,x=>{x.sessions=x.sessions.filter(s=>s.id!==b.dataset.id);});S.confirmDel=false;toast("Session deleted");}else{S.confirmDel=b.dataset.id;render();} break;
-    case "delClient": if(S.confirmDel==="client"){const id=c.id;delete S.clients[id];delete S.unsaved[id];if(!c.example&&S.mode==="live")colRef().doc(id).delete().catch(()=>toast("Couldn’t delete. Try again."));S.active=Object.keys(S.clients)[0]||null;if(S.active)loadDraft();S.confirmDel=false;S.tab="session";render();toast("Client deleted");}else{S.confirmDel="client";render();} break;
+    case "delClient": if(S.confirmDel==="client"){const id=c.id;delete S.clients[id];delete S.unsaved[id];if(S.mode==="local")saveLocal();if(!c.example&&S.mode==="live")colRef().doc(id).delete().catch(()=>toast("Couldn’t delete. Try again."));S.active=Object.keys(S.clients)[0]||null;if(S.active)loadDraft();S.confirmDel=false;S.tab="session";render();toast("Client deleted");}else{S.confirmDel="client";render();} break;
     case "cancelDel": S.confirmDel=false; render(); break;
     case "copySheet": {const t=sheetText(c); const done=()=>toast("Copied"); try{navigator.clipboard.writeText(t).then(done,()=>selectSheet());}catch(err){selectSheet();} break;}
+    case "backup": {const out={}; Object.values(S.clients).forEach(x=>{if(!x.example) out[x.id]=x;}); download(`ants-in-the-pants-backup-${today()}.json`,JSON.stringify({app:"ants-in-the-pants",saved:today(),clients:out},null,1)); break;}
+    case "restore": {const f=document.getElementById("restoreFile"); if(f) f.click(); break;}
     case "dlSheet": download(`home-practice-${c.code.replace(/[^\w-]+/g,"_")}-step${c.currentStep}.html`,sheetHTML(c)); break;
     case "csv": download(`ants-in-the-pants-${c.code.replace(/[^\w-]+/g,"_")}-sessions.csv`,csv(c)); break;
   }
@@ -1462,7 +1470,11 @@ function syncPicks(w,on){
 }
 function selectSheet(){const el=document.getElementById("sheetTxt");if(!el)return;el.hidden=false;const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selected. Press Ctrl/Cmd+C to copy");}
 async function download(name,data){
-  if(!S.dl){toast("Downloads aren’t available in this view.");return;}
+  if(!S.dl){
+    try{const t=/\.html$/.test(name)?"text/html":/\.csv$/.test(name)?"text/csv":"application/json";
+      const u=URL.createObjectURL(new Blob([data],{type:t+";charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Downloaded");}
+    catch(e){toast("Downloads aren’t available in this view.");}
+    return;}
   try{await S.dl.save({filename:name,data});toast("Saved");}
   catch(e){if(e&&e.code==="declined")return; if(e&&e.code==="rate_limited"){toast("A save is already open.");return;} toast("Couldn’t save the file here.");}
 }
@@ -1474,7 +1486,8 @@ function csv(c){
 }
 
 $app.addEventListener("change",e=>{
-  const t=e.target; const k=t.dataset.ch; if(!k) return; const c=cur();
+  const t=e.target;
+  if(t.id==="restoreFile"&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const cl=d.clients||d;let n=0;Object.values(cl).forEach(x=>{if(x&&x.id&&x.sessions){S.clients[x.id]=x;n++;}});if(!n)throw 0;saveLocal();if(!S.active||!S.clients[S.active])setActive(Object.keys(S.clients)[0]);toast(`Imported ${n} client${n===1?"":"s"}`);render();}catch(err){toast("That file isn’t a tracker backup.");}};r.readAsText(t.files[0]);return;} const k=t.dataset.ch; if(!k) return; const c=cur();
   if(k==="client"){setActive(t.value);render();return;}
   if(k==="date"){S.draft.date=t.value;keepDraft();return;}
   if(k==="home"){S.draft.home=t.checked;keepDraft();return;}
@@ -1509,7 +1522,13 @@ $app.addEventListener("submit",e=>{
 });
 
 /* ---------- boot ---------- */
-function bootDemo(){S.mode="demo";const x=exampleClient();S.clients={[x.id]:x};setActive(x.id);render();}
+function bootDemo(){
+  S.mode="local"; let stored={};
+  try{stored=JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{};S.localOk=true;}catch(e){S.localOk=false;}
+  S.clients={}; Object.values(stored).forEach(x=>{if(x&&x.id&&x.sessions)S.clients[x.id]=x;});
+  const a=lsGet("bt-active"); const ids=Object.keys(S.clients);
+  S.active=S.clients[a]?a:(ids[0]||null); if(S.active) loadDraft(); render();
+}
 render();
 (async function(){
   const cl=window.claude;
