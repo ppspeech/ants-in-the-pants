@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Ants in the Pants: session tracker for lateral and palatal sibilants, adapted from Bowen's Butterfly Procedure.">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Ants in the Pants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap">
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: Hum (deal 3/3, seed friendly-speech-therapy-session-0fa3·0293840e·2026-11-16·r0) · redesign: full
+ * nav: one top bar holding the tab strip, kept · signature: card-stock score keys and word tiles that press · states: loading, empty, preview, full
+ * axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: V, Chillax is not on the font host this page may load from, so Quicksand stands in for it */
+/* Layout: one top bar; Session is three regions (steps, logging, words) that each scroll alone on a laptop and stack on a phone. */
+:root{
+  color-scheme:light;
+  --space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;
+  --text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.2rem;--text-xl:1.44rem;--text-2xl:1.728rem;
+  --dur-micro:120ms;--dur-short:220ms;--ease-snap:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --container:1440px;--bar-h:56px;
+  --z-sticky:20;--z-toast:50;
+  --font-body:"Quicksand",ui-rounded,"Hiragino Maru Gothic ProN","Segoe UI",system-ui,sans-serif;--font-display:var(--font-body);--font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius-card:20px;--radius-stock:14px;--radius-input:12px;--radius-tile:10px;--radius-pill:999px;
+  --color-paper:oklch(97% .012 95);--color-paper-2:oklch(94.5% .018 95);--color-paper-3:oklch(91% .022 95);
+  --color-card:oklch(99% .006 95);--color-ink:oklch(20% .014 255);--color-ink-2:oklch(29% .014 255);--color-muted:oklch(45% .014 255);
+  --color-rule:oklch(86% .016 95);--color-edge:oklch(81% .04 88);
+  --color-accent:oklch(87% .175 96);--color-accent-deep:oklch(72% .16 92);--color-accent-ink:oklch(20% .014 255);
+  --color-accent-2:oklch(48% .17 250);--color-focus:oklch(50% .17 250);
+  --color-mint:oklch(84% .13 152);--color-mint-deep:oklch(52% .12 155);
+  --color-sand:oklch(84% .1 80);--color-sand-deep:oklch(63% .1 66);
+  --color-coral:oklch(80% .12 22);--color-coral-deep:oklch(60% .17 22);
+  --color-sky:oklch(83% .075 240);--color-sky-deep:oklch(56% .13 248);
+  --color-error:oklch(50% .19 27);--color-slate:oklch(88% .02 255);--color-slate-deep:oklch(66% .02 255);--color-shine:oklch(100% 0 0 / .35);
+  --tint-pear:oklch(94% .08 98);--tint-sky:oklch(93.5% .03 238);--tint-mint:oklch(94% .045 152);--tint-coral:oklch(93.5% .04 25);--tint-sand:oklch(93% .045 80);
+  --shadow-card:0 1px 2px oklch(20% .014 255 / .06),0 12px 28px -14px oklch(20% .014 255 / .2);
+  --grain:none;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --color-paper:oklch(19% .014 255);--color-paper-2:oklch(22.5% .014 255);--color-paper-3:oklch(27% .014 255);
+  --color-card:oklch(24% .014 255);--color-ink:oklch(95% .012 95);--color-ink-2:oklch(88% .012 95);--color-muted:oklch(76% .014 255);
+  --color-rule:oklch(35% .014 255);--color-edge:oklch(12% .014 255);
+  --color-accent-2:oklch(78% .11 250);--color-focus:oklch(78% .11 250);--color-mint-deep:oklch(80% .12 152);--color-error:oklch(76% .14 27);
+  --tint-pear:oklch(33% .055 98);--tint-sky:oklch(30% .04 245);--tint-mint:oklch(31% .05 152);--tint-coral:oklch(32% .055 25);--tint-sand:oklch(32% .045 80);
+  --shadow-card:0 1px 2px oklch(0% 0 0 / .3),0 12px 28px -14px oklch(0% 0 0 / .6);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-paper:oklch(19% .014 255);--color-paper-2:oklch(22.5% .014 255);--color-paper-3:oklch(27% .014 255);
+  --color-card:oklch(24% .014 255);--color-ink:oklch(95% .012 95);--color-ink-2:oklch(88% .012 95);--color-muted:oklch(76% .014 255);
+  --color-rule:oklch(35% .014 255);--color-edge:oklch(12% .014 255);
+  --color-accent-2:oklch(78% .11 250);--color-focus:oklch(78% .11 250);--color-mint-deep:oklch(80% .12 152);--color-error:oklch(76% .14 27);
+  --tint-pear:oklch(33% .055 98);--tint-sky:oklch(30% .04 245);--tint-mint:oklch(31% .05 152);--tint-coral:oklch(32% .055 25);--tint-sand:oklch(32% .045 80);
+  --shadow-card:0 1px 2px oklch(0% 0 0 / .3),0 12px 28px -14px oklch(0% 0 0 / .6);
+}
+
+/* base */
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scrollbar-color:var(--color-muted) var(--color-paper);scroll-padding-top:calc(var(--bar-h) + var(--space-md))}
+body{margin:0;background:var(--grain),var(--color-paper);color:var(--color-ink);font-family:var(--font-body);font-weight:500;font-size:var(--text-md);line-height:1.5;-webkit-font-smoothing:antialiased;caret-color:var(--color-accent-2);accent-color:var(--color-accent-2)}
+::selection{background:var(--color-accent);color:var(--color-accent-ink)}
+:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+h1,h2,h3{margin:0;font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;overflow-wrap:break-word;min-width:0}
+h1{font-size:var(--text-lg)}h2{font-size:var(--text-xl)}h3{font-size:var(--text-md);letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+ul,ol{margin:0}
+a{color:var(--color-accent-2);text-decoration-thickness:1px;text-underline-offset:.16em}
+svg{display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.muted{color:var(--color-muted)}
+.num{font-variant-numeric:tabular-nums}
+.ic{width:1em;height:1em;flex:none}
+.wrap{max-width:var(--container);margin-inline:auto;padding-inline:var(--space-md);padding-block:var(--space-sm) var(--space-2xl)}
+.stack{display:grid;gap:var(--space-md);min-width:0}
+.stack>*,.two>*{min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-sm);align-items:center}
+.between{justify-content:space-between}
+.lab{font-size:var(--text-sm);font-weight:700}
+.hint{font-size:var(--text-sm);color:var(--color-muted)}
+
+/* controls: card stock that presses */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:40px;padding:0 var(--space-md);border:0;border-radius:var(--radius-input);font-weight:700;font-size:var(--text-sm);white-space:nowrap;background:var(--grain),var(--color-card);color:var(--color-ink);box-shadow:inset 0 0 0 1px var(--color-rule),0 3px 0 0 var(--color-edge);transition:translate var(--dur-micro) var(--ease-snap),box-shadow var(--dur-micro) var(--ease-snap)}
+.btn:hover:not(:disabled){translate:0 -1px;box-shadow:inset 0 0 0 1px var(--color-rule),0 4px 0 0 var(--color-edge)}
+.btn:active:not(:disabled){translate:0 2px;box-shadow:inset 0 0 0 1px var(--color-rule),0 1px 0 0 var(--color-edge)}
+.btn.primary{background:var(--grain),var(--color-accent);color:var(--color-accent-ink);box-shadow:0 3px 0 0 var(--color-accent-deep);transition-timing-function:var(--ease-spring)}
+.btn.primary:hover:not(:disabled){box-shadow:0 4px 0 0 var(--color-accent-deep)}
+.btn.primary:active:not(:disabled){box-shadow:0 1px 0 0 var(--color-accent-deep)}
+.btn.ghost{background:none;box-shadow:none;color:var(--color-muted);padding-inline:var(--space-xs)}
+.btn.ghost:hover:not(:disabled){translate:none;box-shadow:none;color:var(--color-ink);background:var(--color-paper-3)}
+.btn.ghost:active:not(:disabled){box-shadow:none}
+.btn.sm{min-height:32px;padding-inline:var(--space-sm)}
+.btn.danger{color:var(--color-error)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+input[type=text],input[type=date],input[type=number],select,textarea{min-height:40px;min-width:0;padding:var(--space-xs) var(--space-sm);font-size:max(16px,1rem);font-weight:500;background:var(--color-card);border:1px solid var(--color-muted);border-radius:var(--radius-input)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:-1px}
+textarea{width:100%;min-height:72px;resize:vertical;display:block}
+select{padding-right:var(--space-lg)}
+input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+label.f{display:grid;gap:var(--space-2xs);font-size:var(--text-sm);font-weight:700}
+label.inl{display:inline-flex;align-items:center;gap:var(--space-xs);font-size:var(--text-sm);font-weight:700}
+.seg{display:inline-flex;flex-wrap:wrap;gap:var(--space-2xs);padding:var(--space-2xs);background:var(--color-paper-3);border-radius:var(--radius-stock)}
+.seg button{min-height:32px;padding:0 var(--space-sm);border:0;border-radius:var(--radius-tile);background:none;font-weight:700;font-size:var(--text-sm);color:var(--color-ink-2);transition:background-color var(--dur-micro) var(--ease-snap)}
+.seg button:hover{background:var(--color-paper-2)}
+.seg button[aria-pressed=true]{background:var(--color-ink);color:var(--color-paper)}
+.pill{display:inline-flex;align-items:center;gap:var(--space-2xs);padding:0 var(--space-xs);min-height:24px;border-radius:var(--radius-pill);font-size:var(--text-xs);font-weight:700;background:var(--color-paper-3);color:var(--color-ink-2);white-space:nowrap}
+.pill.ok{background:var(--color-mint);color:var(--color-accent-ink)}
+.pill.cur{background:var(--color-ink);color:var(--color-paper)}
+.target{display:inline-block;padding:0 var(--space-xs);border-radius:var(--radius-tile);background:var(--color-paper-3);font-weight:700;font-size:var(--text-sm)}
+.count{font-size:var(--text-xs);font-weight:700;color:var(--color-muted);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.bar{display:contents}
+.id{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-xs) var(--space-md);margin-bottom:var(--space-xs)}
+.brand{display:flex;align-items:center;gap:var(--space-xs)}
+.clientbar{display:flex;align-items:center;gap:var(--space-xs);min-width:0}
+.clientbar select{max-width:14rem}
+.tabs{display:flex;gap:var(--space-2xs);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;position:sticky;top:env(safe-area-inset-top,0px);z-index:var(--z-sticky);margin-inline:calc(-1 * var(--space-md));padding:var(--space-xs) var(--space-md);background:var(--grain),var(--color-paper);border-bottom:1px solid var(--color-rule);margin-bottom:var(--space-md)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--space-xs);min-height:40px;padding:0 var(--space-sm);border:0;border-radius:var(--radius-pill);background:none;font-weight:700;font-size:var(--text-sm);color:var(--color-muted);white-space:nowrap;transition:background-color var(--dur-micro) var(--ease-snap),color var(--dur-micro) var(--ease-snap)}
+.tab:hover:not(:disabled){color:var(--color-ink);background:var(--color-paper-2)}
+.tab[aria-selected=true]{color:var(--color-ink);background:var(--color-paper-3)}
+.tab:disabled{opacity:.55;cursor:not-allowed}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-xs) var(--space-sm);padding:var(--space-xs) var(--space-md);margin-bottom:var(--space-md);border-radius:var(--radius-stock);background:var(--tint-sand);font-size:var(--text-sm)}
+
+/* surfaces: one level of box, tinted by role */
+.card{background:var(--grain),var(--color-card);border-radius:var(--radius-card);padding:var(--space-md);box-shadow:var(--shadow-card);min-width:0}
+.callout{border-radius:var(--radius-stock);padding:var(--space-sm) var(--space-md);background:var(--tint,var(--color-paper-2));font-size:var(--text-sm);display:grid;gap:var(--space-xs);min-width:0}
+.callout ul{padding-left:var(--space-md);display:grid;gap:var(--space-2xs)}
+.c-sky,.g-initial,.g-phrases{--tint:var(--tint-sky)}
+.c-pear,.g-bridge,.g-pairs{--tint:var(--tint-pear)}
+.c-mint,.g-final,.g-sentences{--tint:var(--tint-mint)}
+.c-coral,.g-clusters{--tint:var(--tint-coral)}
+.c-sand,.g-medial{--tint:var(--tint-sand)}
+.g-hard{--tint:var(--color-paper-3)}
+.two{display:grid;gap:var(--space-md);align-items:start}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:var(--space-md)}
+
+/* session: steps, logging, words */
+.work{display:grid;gap:var(--space-md);align-items:start}
+.work>*{min-width:0}
+.ladder{padding:var(--space-sm)}
+.ladhead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-xs);padding:0 var(--space-2xs) var(--space-2xs)}
+.ladder ol{list-style:none;padding:0;display:grid;gap:var(--space-2xs)}
+.ladder:not(.open) li:not(.keep){display:none}
+.rung{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:var(--space-xs);align-items:center;width:100%;min-height:44px;padding:var(--space-2xs) var(--space-xs);border:0;border-radius:var(--radius-input);background:none;text-align:left;transition:background-color var(--dur-micro) var(--ease-snap)}
+.rung:hover{background:var(--color-paper-2)}
+.rung .t{font-size:var(--text-sm);font-weight:600;line-height:1.25}
+.rung .d{font-size:var(--text-xs);color:var(--color-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rung.view{background:var(--color-paper-3)}
+.rung.cur{background:var(--tint-pear)}
+.disc{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:var(--text-sm);font-weight:700;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 2px var(--color-rule);color:var(--color-muted)}
+.disc.done{background:var(--color-mint);box-shadow:none;color:var(--color-accent-ink)}
+.disc.cur{background:var(--color-ink);box-shadow:none;color:var(--color-paper)}
+.disc.big{width:48px;height:48px;font-size:var(--text-xl)}
+.ladder .foot{margin-top:var(--space-xs);padding:var(--space-xs) var(--space-2xs) 0;border-top:1px solid var(--color-rule);font-size:var(--text-xs);color:var(--color-muted)}
+.ladder:not(.open) .foot{display:none}
+.stephead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-xs) var(--space-sm);align-items:center}
+.stephead .meta{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;margin-top:var(--space-2xs)}
+.stephead .acts{grid-column:1/-1}
+.logger{display:grid;gap:var(--space-sm)}
+.scorepad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-xs) var(--space-xs);padding-bottom:var(--space-2xs)}
+.key{--face:var(--color-paper-3);--side:var(--color-edge);display:grid;justify-items:center;align-content:center;gap:0;min-height:64px;padding:var(--space-xs);border:0;border-radius:var(--radius-stock);background:var(--grain),var(--face);color:var(--color-accent-ink);font-weight:700;font-size:var(--text-md);line-height:1.2;box-shadow:inset 0 2px 0 0 var(--color-shine),0 5px 0 0 var(--side);transition:translate var(--dur-micro) var(--ease-snap),box-shadow var(--dur-micro) var(--ease-snap)}
+.key small{font-size:var(--text-xs);font-weight:600;opacity:.8}
+.key:hover{translate:0 -1px;box-shadow:inset 0 2px 0 0 var(--color-shine),0 6px 0 0 var(--side)}
+.key:active{translate:0 4px;box-shadow:inset 0 2px 0 0 var(--color-shine),0 1px 0 0 var(--side)}
+.key b{display:inline-flex;align-items:center;gap:var(--space-2xs)}
+.k-ok{--face:var(--color-mint);--side:var(--color-mint-deep);grid-column:1/-1;font-size:var(--text-lg)}
+.k-L{--face:var(--color-sand);--side:var(--color-sand-deep)}
+.k-P{--face:var(--color-coral);--side:var(--color-coral-deep)}
+.k-D{--face:var(--color-sky);--side:var(--color-sky-deep)}
+.k-O{--face:var(--color-slate);--side:var(--color-slate-deep)}
+.strip{display:flex;flex-wrap:nowrap;overflow:hidden;gap:var(--space-2xs);align-items:center;min-height:48px;padding:var(--space-xs);background:var(--color-paper-2);border-radius:var(--radius-input)}
+.dot{width:28px;height:32px;border-radius:8px;display:grid;grid-template-rows:1fr auto;place-items:center;padding:2px 0;font-size:var(--text-xs);font-weight:700;line-height:1;color:var(--color-accent-ink);background:var(--face)}
+.dot i{font-style:normal;font-size:.625rem;opacity:.75}
+.d-ok{--face:var(--color-mint)}.d-L{--face:var(--color-sand)}.d-P{--face:var(--color-coral)}.d-D{--face:var(--color-sky)}.d-O{--face:var(--color-slate)}
+.nowrow{display:flex;align-items:center;gap:var(--space-md)}
+.pic{font-size:64px;line-height:1;flex:none;width:80px;height:72px;display:grid;place-items:center;border-radius:var(--radius-stock);background:var(--color-card)}
+.pic:empty{background:var(--color-paper-2);box-shadow:inset 0 0 0 2px var(--color-rule)}
+.kid{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:var(--space-md);padding:calc(var(--space-md) + env(safe-area-inset-top,0px)) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom,0px));background:var(--tint-pear)}
+.kidcard{display:grid;place-items:center;align-content:center;gap:var(--space-md);min-height:0;border:0;border-radius:var(--radius-card);background:var(--color-card);box-shadow:var(--shadow-card);color:var(--color-ink);padding:var(--space-lg)}
+.kidcard .big{font-size:min(38vh,55vw);line-height:1}
+.kidcard .word{font-size:clamp(2.5rem,9vw,5.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.05;text-align:center}
+ .kidprog{display:grid;justify-items:center;gap:var(--space-xs)}
+.stars{display:flex;gap:var(--space-xs)}
+.star{width:clamp(36px,8vw,56px);height:clamp(36px,8vw,56px);fill:var(--color-card);stroke:var(--color-accent-deep);stroke-width:1.5;stroke-linejoin:round}
+.star.on{fill:var(--color-accent)}
+.kidmsg{font-size:clamp(1.25rem,4vw,1.75rem);font-weight:700}
+.kidlv{display:flex;gap:var(--space-xs)}
+.kidlv i{width:14px;height:14px;border-radius:50%;background:var(--color-card);box-shadow:inset 0 0 0 2px var(--color-edge)}
+.kidlv i.done{background:var(--color-mint);box-shadow:none}
+.kidlv i.now{background:var(--color-ink);box-shadow:none}
+.pg{grid-template-rows:auto minmax(0,1fr) auto}
+.pgmid{display:grid;align-content:center;gap:var(--space-md);min-height:0}
+.pgmid .kidmsg{text-align:center;display:flex;gap:var(--space-sm);justify-content:center;align-items:center;flex-wrap:wrap}
+.pgpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-md);max-width:56rem;width:100%;margin-inline:auto}
+.pgcard{position:relative;display:grid;place-items:center;gap:var(--space-xs);aspect-ratio:1/1;max-height:52vh;width:100%;border:0;border-radius:var(--radius-card);background:var(--color-card);box-shadow:var(--shadow-card),inset 0 0 0 3px var(--color-rule);color:var(--color-ink);padding:var(--space-md);transition:translate var(--dur-short) var(--ease-snap),box-shadow var(--dur-short) var(--ease-snap)}
+.pgcard .big{font-size:min(22vh,24vw);line-height:1}
+.pgcard .word{font-size:clamp(1.5rem,5vw,3rem);font-weight:700;letter-spacing:-.02em}
+.pgcard.tgt{box-shadow:var(--shadow-card),inset 0 0 0 5px var(--color-accent-deep)}
+.pgstar{position:absolute;top:var(--space-sm);right:var(--space-sm)}
+.pgcard.yes{background:var(--tint-mint);box-shadow:var(--shadow-card),inset 0 0 0 5px var(--color-mint-deep)}
+.pgcard.no{background:var(--tint-sand);box-shadow:var(--shadow-card),inset 0 0 0 5px var(--color-sand-deep);animation:wob .35s var(--ease-snap)}
+@keyframes wob{25%{translate:-6px 0}75%{translate:6px 0}}
+.pgfb{min-height:2.4rem}
+.pg .stars .star{width:clamp(22px,4vw,36px);height:clamp(22px,4vw,36px)}
+.kid .scorepad{max-width:60rem;width:100%;margin-inline:auto}
+.pathhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2xs) var(--space-sm)}
+.path{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:var(--space-sm)}
+@media (min-width:720px){.path{grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
+.path li{position:relative;min-width:0}
+.path li+li::before{display:none;content:"";position:absolute;left:calc(-1 * var(--space-sm));top:31px;width:var(--space-sm);height:3px;background:var(--color-rule)}
+.path li+li::before{}
+@media (min-width:720px){.path li+li::before{display:block}}
+.pstep{display:grid;align-content:start;gap:var(--space-xs);width:100%;height:100%;min-height:84px;padding:var(--space-sm);border:0;border-radius:var(--radius-stock);background:var(--color-card);box-shadow:inset 0 0 0 2px var(--color-rule);text-align:left;color:var(--color-ink);transition:background-color var(--dur-micro) var(--ease-snap)}
+.pstep:hover{background:var(--color-paper-2)}
+.pn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:var(--text-md);background:var(--color-paper-3);color:var(--color-ink-2)}
+.pt b{display:block;font-size:var(--text-sm);line-height:1.25}
+.pt span{font-size:var(--text-xs);font-weight:600;color:var(--color-muted)}
+.pstep.done{background:var(--tint-mint);box-shadow:none}
+.pstep.done .pn{background:var(--color-mint);color:var(--color-accent-ink)}
+.pstep[aria-current=step]{background:var(--color-accent);color:var(--color-accent-ink);box-shadow:0 4px 0 0 var(--color-accent-deep)}
+.pstep[aria-current=step] .pn{background:var(--color-ink);color:var(--color-paper)}
+.pstep[aria-current=step] .pt span{color:var(--color-accent-ink)}
+.lvls{display:flex;flex-wrap:wrap;gap:var(--space-2xs)}
+.lvl{display:inline-flex;align-items:center;gap:var(--space-2xs);min-height:32px;padding:0 var(--space-sm);border:0;border-radius:var(--radius-pill);background:var(--color-paper-2);color:var(--color-ink-2);font-weight:700;font-size:var(--text-xs);box-shadow:inset 0 0 0 1px var(--color-rule)}
+.lvl.done{background:var(--color-mint);box-shadow:none;color:var(--color-accent-ink)}
+.lvl[aria-current=true]{background:var(--color-ink);color:var(--color-paper);box-shadow:none}
+.donow{display:grid;gap:var(--space-xs);padding:var(--space-md);border-radius:var(--radius-stock);background:var(--tint-pear)}
+.donow .saynow{font-size:var(--text-2xl);font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.donow .tagline{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;font-size:var(--text-sm);color:var(--color-ink-2)}
+.donow .tag{display:inline-block;padding:0 var(--space-xs);border-radius:var(--radius-pill);background:var(--color-ink);color:var(--color-paper);font-weight:700;font-size:var(--text-xs)}
+.run{display:flex;flex-wrap:wrap;gap:var(--space-2xs);align-items:center;font-size:var(--text-sm);color:var(--color-muted)}
+.run i{width:20px;height:20px;border-radius:6px;background:var(--color-paper-3)}
+.run i.on{background:var(--color-mint)}.run i.miss{background:var(--color-sand)}
+.stats{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-lg);margin:0}
+.stat{display:grid}
+.stat b{font-size:var(--text-xl);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-variant-numeric:tabular-nums;font-size:var(--text-xs);font-weight:600;color:var(--color-muted);white-space:nowrap}
+
+/* word tiles and lists */
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-xs)}
+.chip{display:inline-flex;align-items:center;gap:var(--space-2xs);min-height:36px;padding:0 var(--space-sm);border:0;border-radius:var(--radius-tile);background:var(--color-card);color:var(--color-ink);font-weight:600;font-size:var(--text-sm);text-align:left;box-shadow:inset 0 0 0 1px var(--color-rule),0 2px 0 0 var(--color-edge);transition:translate var(--dur-micro) var(--ease-snap),box-shadow var(--dur-micro) var(--ease-snap)}
+button.chip:hover{box-shadow:inset 0 0 0 1px var(--color-muted),0 2px 0 0 var(--color-edge)}
+button.chip:active,button.chip[aria-pressed=true]{translate:0 2px;box-shadow:none}
+button.chip[aria-pressed=true]{background:var(--color-ink);color:var(--color-paper)}
+span.chip{box-shadow:inset 0 0 0 1px var(--color-rule)}
+.sub{font-size:var(--text-xs);font-weight:700;color:var(--color-muted);margin:var(--space-sm) 0 var(--space-2xs)}
+details.wl{border-radius:var(--radius-stock);padding:0 var(--space-sm) var(--space-sm);background:var(--tint,var(--color-paper-2))}
+details.wl:not([open]){padding-bottom:0}
+details.wl summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-xs);min-height:44px;font-weight:700;font-size:var(--text-sm);cursor:pointer;list-style:none}
+details.wl summary::-webkit-details-marker{display:none}
+details.wl summary .chev{transition:rotate var(--dur-short) var(--ease-snap)}
+details.wl[open] summary .chev{rotate:180deg}
+.sumr{display:inline-flex;align-items:center;gap:var(--space-xs)}
+.picks{display:grid;gap:var(--space-xs);padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-stock);background:var(--color-paper-2);font-size:var(--text-sm)}
+#picks:empty{display:none}
+mark.flag,mark.tgt{border-radius:6px;padding:0 var(--space-2xs);font-weight:700;color:var(--color-ink)}
+mark.flag{background:var(--tint-coral)}mark.tgt{background:var(--tint-mint)}
+mark sup{font-size:.6em;margin-left:2px;opacity:.8}
+.wordform{display:flex;gap:var(--space-xs);flex-wrap:wrap}
+.wordform input{flex:1 1 10rem}
+
+/* word bank */
+.bankhead{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);align-items:center;justify-content:space-between}
+.bankhead .q{flex:1 1 16rem;max-width:24rem}
+.bankhead input{width:100%}
+.bankgrid{columns:19rem;column-gap:var(--space-sm)}
+.bcard{break-inside:avoid;margin:0 0 var(--space-sm);border-radius:var(--radius-card);padding:var(--space-sm) var(--space-md) var(--space-md);background:var(--grain),var(--tint,var(--color-paper-2))}
+.bcard h3{display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);min-height:32px}
+
+/* tables and the steps overview */
+.tblwrap{overflow-x:auto;position:relative}
+table{border-collapse:collapse;width:100%;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:var(--space-xs);border-bottom:1px solid var(--color-rule);vertical-align:top}
+th{font-size:var(--text-xs);font-weight:700;color:var(--color-muted);white-space:nowrap}
+td.num,th.num{text-align:right}
+.ov{list-style:none;padding:0;display:grid;gap:var(--space-xs)}
+.ovhead{display:none}
+.ovrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-xs) var(--space-sm);align-items:center;padding:var(--space-sm);border-radius:var(--radius-stock);background:var(--color-card);box-shadow:inset 0 0 0 1px var(--color-rule)}
+.ovrow.is-cur{background:var(--tint-pear);box-shadow:none}
+.o-step b{display:block;font-size:var(--text-sm)}
+.o-step span{font-size:var(--text-xs);color:var(--color-muted)}
+.o-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--space-2xs) var(--space-md);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.o-meta [data-l]::before{content:attr(data-l) " ";color:var(--color-muted);font-size:var(--text-xs);font-weight:600}
+.o-note{grid-column:1/-1}
+.o-note input{width:100%}
+.o-meta .nil{display:none}
+details.callout summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-xs);font-weight:700;cursor:pointer;list-style:none}
+details.callout summary::-webkit-details-marker{display:none}
+details.callout[open] summary .chev{rotate:180deg}
+
+/* readiness, charts, sheet, empty, loading */
+.check{display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--space-sm);align-items:start;padding:var(--space-xs) 0;border-bottom:1px solid var(--color-rule);font-size:var(--text-sm)}
+.check:last-child{border-bottom:0}
+.check b{font-size:var(--text-md)}
+.chart svg{width:100%;height:auto}
+.chart text{font-family:var(--font-body);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-md);font-size:var(--text-sm);color:var(--color-muted);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:var(--space-xs)}
+.legend span::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+.errbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--color-paper-3)}
+pre.sheet{margin:0;white-space:pre-wrap;font-family:var(--font-mono);font-size:var(--text-xs);line-height:1.5;max-height:60vh;max-height:60dvh;overflow:auto}
+.addform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:var(--space-sm);align-items:end}
+.empty{display:grid;gap:var(--space-md);max-width:52rem}
+.skel{display:grid;gap:var(--space-sm)}
+.skel i{display:block;height:48px;border-radius:var(--radius-stock);background:var(--color-paper-3);animation:pulse 1.2s var(--ease-snap) infinite alternate}
+.skel i:first-child{height:24px;width:40%}
+@keyframes pulse{from{opacity:1}to{opacity:.5}}
+.toast{position:fixed;left:50%;bottom:calc(var(--space-md) + env(safe-area-inset-bottom,0px));translate:-50% 0;max-width:calc(100% - 2 * var(--space-md));padding:var(--space-xs) var(--space-md);border-radius:var(--radius-input);background:var(--color-ink);color:var(--color-paper);font-weight:700;font-size:var(--text-sm);z-index:var(--z-toast)}
+.hsprev{background:#fff;padding:var(--space-lg)}
+.hsprev .hs{max-width:760px;margin:0 auto}
+@media (max-width:640px){.hsprev .hs .three{grid-template-columns:1fr}.hsprev .hs .words{grid-template-columns:repeat(2,1fr)}.hsprev .hs .week{grid-template-columns:repeat(4,1fr)}}
+.cite{margin-top:var(--space-xl);padding-top:var(--space-sm);border-top:1px solid var(--color-rule);font-size:var(--text-xs);color:var(--color-muted);max-width:90ch}
+
+@media (max-width:899.98px){
+  .ladder:not(.open){display:none}
+  .work,.work>.stack,.stack{gap:var(--space-sm)}
+  .disc.big{width:36px;height:36px;font-size:var(--text-md)}
+  .stephead h2{font-size:var(--text-lg)}
+  .stephead .acts{gap:var(--space-xs)}
+  .stephead .acts .btn{min-height:36px}
+  .card{padding:var(--space-sm)}
+}
+@media (pointer:coarse){.btn,.btn.sm,.seg button,.chip,.tab,input[type=text],input[type=date],input[type=number],select{min-height:44px}}
+@media (min-width:560px){
+  .scorepad{grid-template-columns:1.5fr repeat(4,minmax(0,1fr))}
+  .k-ok{grid-column:auto}
+  .stephead{grid-template-columns:auto minmax(0,1fr) auto}
+  .stephead .acts{grid-column:auto}
+}
+@media (min-width:720px){.wrap{padding-inline:var(--space-lg)}.tabs{margin-inline:calc(-1 * var(--space-lg));padding-inline:var(--space-lg)}}
+@media (min-width:900px){
+  .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .two.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .work{grid-template-columns:15rem minmax(0,1fr)}
+  .work .say,.work .hist{grid-column:2}
+  .work .ladder{grid-row:1 / span 3}
+  .ladder:not(.open) li:not(.keep){display:block}
+  .ladder:not(.open) .foot{display:block}
+  .ladtoggle{display:none}
+  .ladder{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + var(--space-xs));align-self:start;max-height:calc(100vh - var(--bar-h) - var(--space-lg));max-height:calc(100dvh - var(--bar-h) - var(--space-lg));overflow-y:auto;overscroll-behavior:contain}
+  .ovhead{display:grid;padding:0 var(--space-sm);font-size:var(--text-xs);font-weight:700;color:var(--color-muted)}
+  .ovhead,.ovrow{grid-template-columns:28px minmax(11rem,1.3fr) 6.5rem 4.5rem 4rem 5.5rem minmax(11rem,2fr) auto;gap:var(--space-sm)}
+  .ovrow{padding-block:var(--space-xs)}
+  .ovrow>*{grid-row:1}
+  .o-meta{display:contents}
+  .o-meta>*{grid-row:1}
+  .o-meta>:nth-child(1){grid-column:3}.o-meta>:nth-child(2){grid-column:4}.o-meta>:nth-child(3){grid-column:5}.o-meta>:nth-child(4){grid-column:6}
+  .o-meta .nil{display:block}
+  .o-meta [data-l]::before{content:none}
+  .o-note{grid-column:7}.o-open{grid-column:8}
+  .o-n,.o-pct,.ovhead .r{text-align:right}
+}
+@media (min-width:1100px){
+  .wrap{padding-inline:var(--space-xl);padding-top:0}
+  .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--space-md);position:sticky;top:env(safe-area-inset-top,0px);z-index:var(--z-sticky);min-height:var(--bar-h);margin-inline:calc(-1 * var(--space-xl));padding-inline:var(--space-xl);margin-bottom:var(--space-md);background:var(--grain),var(--color-paper);border-bottom:1px solid var(--color-rule)}
+  .id{display:contents}
+  .tabs{order:2;position:static;margin:0;padding:0;border:0;background:none;justify-content:center}
+  .clientbar{order:3}
+}
+@media (min-width:1280px){
+  .work{grid-template-columns:15rem minmax(0,1fr) minmax(20rem,26rem)}
+  .work .ladder{grid-row:1 / span 2}
+  .work .say{grid-column:3;grid-row:1 / span 2;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + var(--space-xs));align-self:start;max-height:calc(100vh - var(--bar-h) - var(--space-lg));max-height:calc(100dvh - var(--bar-h) - var(--space-lg));overflow-y:auto;overscroll-behavior:contain;padding-right:var(--space-2xs)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Step ladders ----------
+   /s/ = Bowen's ten steps (paraphrased). The other sounds are adapted from them. */
+const S_STEPS = [
+ {n:1,title:"Pure /t/ repetitions",target:"/t/ → /t t/ → /t t t/ → /t t t t/",
+  guide:["Model, child imitates. Build from one /t/ up to four.","Remove any schwa between the /t/s so it sounds like pure consonants.","If a vowel bridge is needed, use “ee” (peep) or “i” (pip). Many clinicians prefer “ee” because it gives a firmer seal of the tongue edges against the teeth."],
+  home:"Copy short runs of “t-t-t-t”. Keep it crisp, with no “uh” sound between each t."},
+ {n:2,title:"Speed up the /t/s",target:"fast /t t t t/ → /ts ts ts ts/",
+  guide:["Increase the rate of the /t/ repetitions.","Listen for the light /s/ that starts to appear between the /t/s. Point it out in your speech and in theirs."],
+  home:"Say “t-t-t-t” quickly. Notice the little hiss that sneaks in between the t’s."},
+ {n:3,title:"Air after the /t/",target:"/ts/",hold:true,
+  guide:["Ask for “air happening” after the /t/. Demonstrate, but don’t instruct “t then s”.","Sharpen until /t/ and /s/ are both clearly heard, then practise /ts/ until it is easy.","Bowen suggests staying at this level for several days."],
+  home:"Say “t” and let a little straight air come out at the end: “ts”. Lots of easy, relaxed repeats."},
+ {n:4,title:"/ts/ in short phrases",target:"phrase-final /ts/",phrases:true,
+  guide:["Use “ee” or “i” vowels nearby to help tongue placement.","No other words with /s/ or /z/ in the phrase (not “He eats pasta”, “It’s a zoo”, “It’s silly”).","Use the phrase checker below to catch stray sibilants."],
+  home:"Practise the short phrases on this sheet. The only hissing sound should be the “ts”."},
+ {n:5,title:"/ts/ words in simple sentences",target:"word-final /ts/",phrases:true,
+  guide:["New /ts/ words in simple sentences with no other s-words.","Put the /ts/ word at the end of the sentence (“many kites”, “the men are in the boats”).","Short practice of 5–7 minutes, 1–3 times a day, in clinic and at home."],
+  home:"Say each sentence with the “ts” word at the end, e.g. “many kites”, “the men are in the boats”."},
+ {n:6,title:"Separate /s/ from /t/",target:"/ts-s/",
+  guide:["Say /ts/ without moving the tongue, then keep the /s/ going: /ts-s/.","Can be hard at first. Go slowly and quietly with lots of encouragement. Talk about the tongue as little as possible."],
+  home:"Say “ts” and keep the hiss going: “tsssss”. Keep the tongue still."},
+ {n:7,title:"Choose the next route",target:"/s/ after a vowel, or /s/ in clusters",route:true,
+  guide:["Find out which is easier: /s/ word-final after a vowel, or /s/ as the first sound in a cluster (/sp/, /st/).","If the child can only manage /s/ in clusters, start with /st/. It builds directly on /ts/."],
+  home:"Practise the word list on this sheet, slowly and clearly."},
+ {n:8,title:"Two-element s-clusters",target:"/sp st sk sm sn sl sw/ word-initial",
+  guide:["Practise all two-element s-clusters word-initially.","Leave three-element clusters (/str/, /spr/) out unless the child gets them quickly.","Add st- and ts- clusters within words: master, Betsy, instant."],
+  home:"Practise the s-cluster words on this sheet, e.g. “star”, “spoon”, “snail”."},
+ {n:9,title:"/s/ word-initial (SIWI)",target:"/s/ at the start of words",
+  guide:["Often the hardest step, but it should go smoothly if the earlier steps are solid."],
+  home:"Practise words that start with “s”, like “sun”, “seat”, “soap”."},
+ {n:10,title:"/s/ within words and word-final",target:"SIWW, SFWW, SFWF",
+  guide:["Move on to /s/ syllable-initial within word, syllable-final within word, and word-final.","Then follow an individualised traditional therapy hierarchy (phrases → sentences → conversation).","The voiced /z/ may or may not need its own work."],
+  home:"Practise the words on this sheet with “s” in the middle and at the end."}
+];
+
+const Z_STEPS = [
+ {n:1,title:"Pure /d/ repetitions",target:"/d/ → /d d/ → /d d d/ → /d d d d/",
+  guide:["Model, child imitates. Build from one /d/ up to four.","Keep each /d/ short and crisp, with as little vowel between them as possible.","If a vowel bridge is needed, use “ee” (deep) or “i” (dip)."],
+  home:"Copy short runs of “d-d-d-d”. Keep it crisp, with as little “uh” as possible between each d."},
+ {n:2,title:"Speed up the /d/s",target:"fast /d d d d/ → /dz dz dz dz/",
+  guide:["Increase the rate of the /d/ repetitions.","Listen for the light buzz (/z/) that starts to appear between the /d/s. Point it out in your speech and in theirs."],
+  home:"Say “d-d-d-d” quickly. Notice the little buzz that sneaks in between the d’s."},
+ {n:3,title:"Buzz after the /d/",target:"/dz/",hold:true,
+  guide:["Ask for a little buzzing air after the /d/, voice on. Demonstrate, but don’t instruct “d then z”.","Sharpen until /d/ and /z/ are both clearly heard, then practise /dz/ until it is easy.","Stay at this level for several days, as Bowen suggests for /ts/."],
+  home:"Say “d” and let a little straight buzz come out at the end: “dz”. Lots of easy, relaxed repeats."},
+ {n:4,title:"/dz/ in short phrases",target:"phrase-final /dz/",phrases:true,
+  guide:["Use “ee” or “i” vowels nearby to help tongue placement (kids, lids, beads).","No other words with /s/ or /z/ in the phrase (not “his beds”, “six kids”).","Use the phrase checker below to catch stray sibilants."],
+  home:"Practise the short phrases on this sheet. The only buzzing sound should be the “dz” at the end."},
+ {n:5,title:"/dz/ words in simple sentences",target:"word-final /dz/",phrases:true,
+  guide:["New /dz/ words in simple sentences with no other s- or z-words.","Put the /dz/ word at the end of the sentence (“ten kids”, “we feed the birds”).","Short practice of 5–7 minutes, 1–3 times a day, in clinic and at home."],
+  home:"Say each sentence with the “dz” word at the end, e.g. “ten kids”, “we feed the birds”."},
+ {n:6,title:"Separate /z/ from /d/",target:"/dz-z/",
+  guide:["Say /dz/ without moving the tongue, then keep the /z/ going: /dz-z/.","Can be hard at first. Go slowly and quietly with lots of encouragement. Talk about the tongue as little as possible."],
+  home:"Say “dz” and keep the buzz going: “dzzzzz”. Keep the tongue still."},
+ {n:7,title:"Choose the next route",target:"/z/ after a vowel, or /z/ in final clusters",route:true,
+  guide:["Find out which is easier: /z/ word-final after a vowel (bees, toes), or /z/ after a consonant at the end of words (dogs, balls).","English has no word-initial z-clusters, so the cluster route is word-final only."],
+  home:"Practise the word list on this sheet, slowly and clearly."},
+ {n:8,title:"/z/ in word-final clusters",target:"/bz gz vz mz nz lz ŋz/",
+  guide:["Practise /z/ after each voiced consonant at the end of words: cabs, dogs, gloves, arms, beans, balls, rings.","These are mostly plurals, so they come up constantly in everyday talk."],
+  home:"Practise the words on this sheet that end in a buzz, like “dogs”, “beans” and “balls”."},
+ {n:9,title:"/z/ word-initial",target:"/z/ at the start of words",
+  guide:["Often the hardest step, but it should go smoothly if the earlier steps are solid.","There are not many z-initial words, so this is a short step."],
+  home:"Practise words that start with “z”, like “zoo”, “zip” and “zebra”."},
+ {n:10,title:"/z/ within words and word-final",target:"within word, word-final",
+  guide:["Move on to /z/ in the middle of words (easy, busy, music) and word-final (bees, nose).","Many “s” spellings are /z/: busy, music, nose, his.","Then follow an individualised traditional therapy hierarchy (phrases → sentences → conversation)."],
+  home:"Practise the words on this sheet with the buzzing “z” in the middle and at the end."}
+];
+
+/* steps 1–5 for the postalveolar sounds: the stop slides into the affricate (ch or j) */
+function frontSteps(o){
+  const T=o.T,t=o.t,B=o.B,F=o.F;
+  return [
+   {n:1,title:`Pure ${T} repetitions`,target:`${T} → /${t} ${t}/ → /${t} ${t} ${t}/ → /${t} ${t} ${t} ${t}/`,
+    guide:[`Model, child imitates. Build from one ${T} up to four.`,t==="t"?"Remove any schwa between the /t/s so it sounds like pure consonants.":"Keep each /d/ short and crisp, with as little vowel between them as possible.","If a vowel bridge is needed, use “ee” or “i”."],
+    home:`Copy short runs of “${t}-${t}-${t}-${t}”. Keep it crisp, with no “uh” sound between each ${t}.`},
+   {n:2,title:"Speed up, lips rounded",target:`fast /${t} ${t} ${t} ${t}/ → “${B} ${B} ${B}”`,
+    guide:[`Increase the rate of the ${T} repetitions.`,`Add a little lip rounding and let the tongue sit a touch further back than for ${T}.`,`Listen for the short “${F}” friction that starts to follow each ${T}. Point it out in your speech and in theirs.`],
+    home:`Say “${t}-${t}-${t}-${t}” quickly with round lips. Listen for the little “${F}” sound that sneaks in.`},
+   {n:3,title:`Air after the ${T}`,target:`“${B}”`,hold:true,
+    guide:[`Ask for “air happening” after the ${T}, lips rounded${t==="d"?", voice on":""}. Demonstrate, but don’t instruct “${t} then ${F}”.`,...(o.nfirst?["If it is hard to get from /t/, try it after /n/: hold “nnn”, then release into “n-ch” (inch, lunch)."]:[]),`Sharpen until it is a crisp “${B}” with the air going straight down the middle.`,"Practise until it is easy. Bowen suggests several days at this level for /ts/, and the same applies here."],
+    home:`Say “${t}” with round lips and let a little straight air come out at the end: “${B}”. Lots of easy, relaxed repeats.`},
+   {n:4,title:`“${B}” in short phrases`,target:`phrase-final “${B}”`,phrases:true,
+    guide:[o.nfirst?"Start with -nch words (lunch, bench, inch). For /n/ the tongue tip is already up and the sides are sealed, so the “ch” has one way out.":`Start with “ee” and “i” vowel words (${o.easy}) to help tongue placement.`,"Keep every other sibilant out of the phrase: no s, z, sh, ch or j apart from the target word.","Use the phrase checker below to catch stray sibilants."],
+    home:`Practise the short phrases on this sheet. The “${B}” word comes last.`},
+   {n:5,title:`“${B}” words in simple sentences`,target:`word-final “${B}”`,phrases:true,
+    guide:[`New “${B}” words in simple sentences with no other sibilants.`,`Put the “${B}” word at the end of the sentence (“${o.ph1}”, “${o.ph2}”).`,"Short practice of 5–7 minutes, 1–3 times a day, in clinic and at home."],
+    home:`Say each sentence with the “${B}” word at the end, e.g. “${o.ph1}”.`}
+  ];
+}
+function affSteps(o){
+  const X=o.B,F=o.F;
+  return frontSteps(o).concat([
+   {n:6,title:`Stretch the “${X}”`,target:`“${X}-${F}${F.slice(-1)}${F.slice(-1)}”`,
+    guide:[`Say “${X}” and keep the air going without moving the tongue: “${X}-${F}${F.slice(-1)}${F.slice(-1)}”.`,"This checks the air stays central all the way through the friction.",`If “${F}” is lateral too, this is the bridge into it. Go slowly and quietly, with lots of encouragement.`],
+    home:`Say “${X}” and keep the air going: “${X}-${F}${F.slice(-1)}${F.slice(-1)}”. Keep the tongue still.`},
+   o.nfirst?{n:7,title:`“${X}” after a vowel`,target:"each, beach, catch",
+    guide:[`Word-final “${X}” straight after a vowel, with no /n/ to lean on: each, beach, catch.`,"Start with “ee” and “i” vowel words (each, itch, rich).","-lch words (belch, mulch) fit here too. Skip ahead if these are already easy."],
+    home:`Practise the words on this sheet that end in “${X}”, like “each”, “beach” and “catch”.`}:
+   {n:7,title:`“${X}” after n and l`,target:o.cl,
+    guide:[`Word-final clusters: ${o.clx}.`,"The /n/ keeps the tongue tip up and forward, which usually helps.","Skip ahead if these are already easy."],
+    home:`Practise the words on this sheet, like “${o.clx.split(", ")[0]}” and “${o.clx.split(", ")[1]}”.`},
+   {n:8,title:`“${X}” within words`,target:o.mid1.split(", ").concat(o.mid2.split(", ")[0]).join(", "),
+    guide:[`“${X}” in the middle of words, between vowels first (${o.mid1}), then next to consonants (${o.mid2}).`,o.spell],
+    home:`Practise the words on this sheet with “${X}” in the middle, like “${o.mid1.split(", ")[0]}” and “${o.mid1.split(", ")[1]}”.`},
+   {n:9,title:`“${X}” word-initial`,target:`“${X}” at the start of words`,
+    guide:["Often the hardest step, but it should go smoothly if the earlier steps are solid.",`${o.t}–${X} pairs (${o.pairs}) can help the child feel the difference in the starting position.`],
+    home:`Practise words that start with “${X}”, like “${o.ini.split(", ").join("”, “")}”.`},
+   {n:10,title:"Mixed positions and harder words",target:"all positions, two-sibilant words",
+    guide:[`Mix word-initial, within-word and word-final “${X}”.`,`Add words with a second sibilant (${o.hard}) and loaded sentences.`,"Then follow an individualised traditional therapy hierarchy (phrases → sentences → conversation).",`The ${o.t==="t"?"voiced":"voiceless"} partner “${o.V}” may or may not need its own work.`],
+    home:"Practise the mixed words and sentences on this sheet."}
+  ]);
+}
+const CH_O={T:"/t/",t:"t",B:"ch",F:"sh",V:"j",easy:"each, beach, itch, rich",nfirst:true,ph1:"eat lunch",ph2:"on the bench",cl:"-nch, -lch",clx:"lunch, bench, belch",mid1:"teacher, kitchen",mid2:"picture, lunchtime",spell:"“-ture” words (picture, nature) are ch even though there is no ch in the spelling.",ini:"chip, chair, chicken",pairs:"tip–chip, two–chew",hard:"cheese, church, chase"};
+const J_O={T:"/d/",t:"d",B:"j",F:"zh",V:"ch",easy:"bridge, fridge, hinge",ph1:"in the fridge",ph2:"turn the page",cl:"-nge, -lge",clx:"orange, hinge, bulge",mid1:"magic, pigeon",mid2:"danger, object",spell:"Soft g (magic, giant) and “dge” (badge) are both j.",ini:"jam, jump, giraffe",pairs:"dam–jam, dog–jog",hard:"judge, juice, orange juice"};
+const CH_STEPS=affSteps(CH_O), J_STEPS=affSteps(J_O);
+const SH_STEPS=frontSteps(CH_O).concat([
+ {n:6,title:"Separate “sh” from “ch”",target:"“ch-shhh” → “shhh”",
+  guide:["Say “ch” without moving the tongue, then keep the “sh” going: “ch-shhh”.","Then try “sh” on its own from the same position.","Can be hard at first. Go slowly and quietly with lots of encouragement. Talk about the tongue as little as possible."],
+  home:"Say “ch” and keep the air going: “ch-shhh”. Then try the quiet “shhh” on its own."},
+ {n:7,title:"“sh” word-final",target:"“sh” after a vowel",
+  guide:["“sh” at the end of words after a vowel: fish, dish, wash.","Start with “ee” and “i” vowel words (fish, dish, wish).","ch–sh pairs (catch–cash, witch–wish) keep the link to the bridge sound."],
+  home:"Practise words that end in “sh”, like “fish”, “dish” and “wash”."},
+ {n:8,title:"“sh” next to consonants",target:"shr-, mushroom, T-shirt",
+  guide:["shr- words (shrimp, shrink) and “sh” next to consonants within words (mushroom, milkshake, T-shirt).","English has no other sh clusters, so this is a short step. Leave shr- for later if it is hard."],
+  home:"Practise the words on this sheet, like “mushroom”, “milkshake” and “shrimp”."},
+ {n:9,title:"“sh” word-initial",target:"“sh” at the start of words",
+  guide:["Often the hardest step, but it should go smoothly if the earlier steps are solid.","ch–sh pairs (chip–ship, chop–shop) can help."],
+  home:"Practise words that start with “sh”, like “ship”, “shoe” and “shark”."},
+ {n:10,title:"“sh” within words and mixed",target:"within word, all positions",
+  guide:["“sh” in the middle of words (fishing, cushion, ocean), including “-tion” and “-cian” spellings (lotion, magician).","Mix positions, then add two-sibilant words (shops, sunshine) and loaded sentences.","Then follow an individualised traditional therapy hierarchy (phrases → sentences → conversation).","Check “ch” and “j” as well. They often come along with “sh”."],
+  home:"Practise the words and sentences on this sheet with “sh” in different places."}
+]);
+const ZH_STEPS=frontSteps(J_O).concat([
+ {n:6,title:"Separate “zh” from “j”",target:"“j-zhhh” → “zhhh”",
+  guide:["Say “j” without moving the tongue, then keep the buzz going: “j-zhhh”.","Then try “zh” on its own from the same position, voice on.","If “sh” is already established, simply turning the voice on (shhh → zhhh) may be quicker."],
+  home:"Say “j” and keep the buzz going: “j-zhhh”."},
+ {n:7,title:"“zh” in syllables and word-final",target:"“ee-zh”, beige, rouge",
+  guide:["“zh” after a vowel in syllables first: “ee-zh”, “ay-zh”, “ee-zher”.","A few words end in zh: beige, rouge, mirage. Garage can be zh or j.","zh does not start English words, apart from a few borrowed ones (genre)."],
+  home:"Practise the syllables and words on this sheet, like “beige” and “rouge”."},
+ {n:8,title:"“zh” within words: -sure",target:"measure, treasure, pleasure",
+  guide:["-sure words: measure, treasure, pleasure, leisure.","The vowel on each side gives the tongue time to settle."],
+  home:"Practise “measure”, “treasure” and “pleasure”."},
+ {n:9,title:"“zh” within words: -sion and -sual",target:"vision, television, usual",
+  guide:["-sion words (vision, television, division) and -sual words (usual, casual, visual).","In Australian English, version and Asia usually have zh too."],
+  home:"Practise words like “television”, “vision” and “usual”."},
+ {n:10,title:"Mixed and harder words",target:"phrases, sentences, two-sibilant words",
+  guide:["Phrases and sentences with zh words, then two-sibilant words (decision, explosion, massage).","zh is one of the rarest English consonants, so a small set of everyday words (usual, television, treasure, measure) covers most of what the child needs.","Then follow an individualised traditional therapy hierarchy (phrases → sentences → conversation)."],
+  home:"Practise the phrases and sentences on this sheet."}
+]);
+
+/* ---------- Word bank ----------
+   id:[group, title, [[sub-label, "item|item|…"], …]]
+   Main lists hold one sibilant per item. Two-sibilant words sit in the "hard" lists.
+   Includes the words from Bowen's worksheets; the rest are added. Australian English. */
+const BANK = {
+ /* starter words for the steps before the main word lists (real words, chosen for the bridge sound) */
+ dr_t:["bridge","Drill: /t/ words",[["One at a time","tea|tip|eat|it|tick|tin"],["Repeated","tea tea|tea tea tea|tip tip|tip tip tip|eat eat eat"]]],
+ dr_d:["bridge","Drill: /d/ words",[["One at a time","deep|dip|did|dig|deed|bead"],["Repeated","deep deep|dip dip|dip dip dip|did did did"]]],
+ dr_s2:["bridge","Drill: speed up",[["","eat eat eat, faster|tip tip tip, faster|eats|its|bits|hits"]]],
+ dr_z2:["bridge","Drill: speed up",[["","did did did, faster|bead bead bead, faster|beads|kids|lids|bids"]]],
+ dr_ch2:["bridge","Drill: speed up, lips round",[["","eat eat eat, lips round|tip tip tip, lips round|inch|itch|each|inch inch inch"]]],
+ dr_j2:["bridge","Drill: speed up, lips round",[["","did did did, lips round|deep deep, lips round|hinge|ridge|edge|hinge hinge hinge"]]],
+ dr_s3:["bridge","Drill: /ts/ words",[["With ee and i","eats|its|bits|beats|meets|hits|kits"],["Other vowels","oats|hats|boots|nuts|cats|pots"]]],
+ dr_z3:["bridge","Drill: /dz/ words",[["With ee and i","beads|kids|lids|reads|weeds|bids"],["Other vowels","roads|beds|birds|heads|words|toads"]]],
+ dr_ch3:["bridge","Drill: ch words",[["After /n/ first","inch|pinch|lunch|bench|bunch|munch|punch"],["After ee and i","each|itch|rich|beach|peach|pitch|which"],["Other vowels","ouch|much|catch|watch|couch|arch"]]],
+ dr_j3:["bridge","Drill: j words",[["After /n/ first","hinge|lunge|plunge|orange|range"],["After ee and i","bridge|fridge|ridge|midge"],["Other vowels","edge|badge|page|age|huge|hedge"]]],
+ dr_s6:["bridge","Drill: hold the /s/",[["","eats-sss|its-sss|bits-sss|hats-sss|boats-sss|nuts-sss"]]],
+ dr_z6:["bridge","Drill: hold the /z/",[["","beads-zzz|kids-zzz|beds-zzz|roads-zzz|birds-zzz"]]],
+ dr_ch6:["bridge","Drill: hold the air",[["","inch-shhh|lunch-shhh|each-shhh|itch-shhh|much-shhh|couch-shhh"]]],
+ dr_j6:["bridge","Drill: hold the buzz",[["","hinge-zhhh|bridge-zhhh|edge-zhhh|page-zhhh|orange-zhhh"]]],
+ /* /ts/ and /s/ */
+ s_ts_easy:["bridge","/ts/ final, ee and i vowels",[["","eats|beats|meats|meets|heats|treats|tweets|greets|bleats|pleats|bits|hits|kits|knits|mitts|pits|fits|wits|quits|grits|it's"]]],
+ s_ts:["bridge","/ts/ final, other vowels",[
+  ["1 syllable","cats|hats|mats|bats|rats|pats|nets|pets|vets|gets|bets|pots|dots|knots|cots|nuts|huts|cuts|boats|coats|goats|notes|votes|kites|bites|lights|nights|fights|tights|gates|dates|plates|mates|weights|boots|roots|fruits|parts|carts|darts|hearts|tarts|forts|ports|courts|hurts|floats|that's|what's|let's"],
+  ["Consonant + /ts/","pants|tents|ants|paints|points|prints|mints|hunts|aunts|plants|belts|bolts|melts|quilts|lifts|gifts|rafts|crafts"],
+  ["2+ syllables","robots|carrots|parrots|rabbits|tickets|pockets|buckets|rockets|blankets|puppets|magnets|peanuts|walnuts|doughnuts|wombats|bandicoots|elephants|planets|helmets|trumpets|wallets|carpets|markets|acrobats"]]],
+ s_ts_pairs:["pairs","t → ts pairs",[["","fort–forts|hat–hats|nut–nuts|mat–mats|cat–cats|kite–kites|goat–goats|coat–coats|boat–boats|bat–bats|pet–pets|net–nets|pot–pots|boot–boots|light–lights|gate–gates|plate–plates|ant–ants|tent–tents|rabbit–rabbits|wombat–wombats"]]],
+ s_ts_phr:["phrases","/ts/ phrases",[["","He eats meat|It eats grain|It's a boy|It's a man|It's a cow|It's good|It's bad|It's tall|It's a goat|It's a kite|It's hot|It's big|It's wet|It's my turn|It's in here|Let's go|Let's eat|Let's play|That's mine|That's right|That's good|What's that?|What's up?|He eats fruit|The dog eats meat"]]],
+ s_ts_sent:["sentences","/ts/ word at the end",[["","many lights|many kites|many fights|many mitts|many boots|many goats|ten ants|five tents|two big cats|ten red hats|three wet boots|a bag of nuts|a pile of mats|I like hats|We like boats|The men are in the boats|The deer are in the boats|I have two pets|We ate the carrots|Look at the robots|He fed the rabbits|We need tickets|I found the magnets|Look at the wombats"]]],
+ s_ts_mid:["medial","/ts/ and /st/ within words",[["","Betsy|pizza|outside|itself|batsman|master|instant"]]],
+ s_st:["clusters","/st/ word-initial",[
+  ["1 syllable","stop|star|stick|stamp|stool|steam|stork|stake|stack|steel|store|sty|step|stem|stay|stone|stove|storm|stir|stand|start|sting|stuck|stuff|steak|steep|steer|stiff|still"],
+  ["2+ syllables","story|stable|sticker|stocking|stumble|stomach|stadium|stinky|sticky|stormy|stairway|stapler|steamer|steering|stubborn"]]],
+ s_sp:["clusters","/sp/ word-initial",[
+  ["1 syllable","spy|spit|spot|spin|spill|spear|spine|spoon|spade|spare|spark|sport|spell|spend|speak|speed|spoke|spoil|spout|spud|spa|spike"],
+  ["2+ syllables","spider|spaghetti|spanner|sparkle|sparrow|spotty|spooky|spinning|spelling|spoonful|spearmint"]]],
+ s_sk:["clusters","/sk/ word-initial",[
+  ["1 syllable","sky|skip|scarf|school|skin|skate|scar|score|scout|scale|scan|scare|scoop|skull|skunk|skirt|ski|skid|skill|scab"],
+  ["2+ syllables","scooter|skeleton|scarecrow|skateboard|schoolbag|skipping|scarlet|scallop|skinny|scary|scatter|scuba|skivvy"]]],
+ s_sm:["clusters","/sm/ and /sn/ word-initial",[
+  ["/sm/","smile|smoke|small|smell|smart|smooth|smack|smog|smirk|smoothie|smiley|smoky|smuggle|smelly|smaller|smartphone"],
+  ["/sn/","snail|snow|sniff|snake|snack|snap|snore|snip|snug|sneak|snout|snorkel|snowman|snowball|snuggle|snowy|sniffle|snooker|snapper"]]],
+ s_sl:["clusters","/sl/ and /sw/ word-initial",[
+  ["/sl/","sleep|slide|slow|slip|sled|slam|slug|slap|slime|slope|sleeve|sloth|slim|slot|sleet|slipper|slippery|sleepy|slither|slowly|sliding|slimy"],
+  ["/sw/","swim|swing|sweet|swan|swap|sweep|sweat|swirl|swoop|swamp|swag|swear|swell|swift|swerve|sweater|swallow|swimmer|swimming|swollen|sweetie|sweetcorn|swagman"]]],
+ s_3cl:["clusters","Three-element clusters (only if easy)",[
+  ["/str/ /spr/ /spl/","string|street|straw|strong|stripe|stream|strap|stroke|strike|spring|spray|spread|sprout|sprint|sprain|split|splat|splinter"],
+  ["/skr/ /skw/","scream|scrub|scrape|screw|screen|scribble|scrap|square|squeak|squirt|squid|squeal|squirrel|squiggle"]]],
+ s_fcl_st:["clusters","/st/ word-final",[["","nest|best|rest|test|west|vest|pest|list|mist|fist|wrist|twist|last|fast|past|mast|cast|post|most|ghost|toast|roast|coast|boast|dust|must|rust|crust|trust|first|burst|thirst|worst|east|feast|beast|yeast|waist|taste|paste|lost|cost|frost|breakfast|forest|artist|dentist|tourist|almost"]]],
+ s_fcl:["clusters","/s/ in other word-final clusters",[
+  ["/ks/","box|fox|mix|fix|wax|tax|axe|ox|books|ducks|rocks|locks|clocks|blocks|cakes|bikes|trucks|backs|packs|licks|kicks|bricks|weeks|looks|cooks|hooks|forks|parks|marks|works|links|drinks|thanks|banks|tanks"],
+  ["/ps/","cups|tops|hops|mops|drops|lips|tips|hips|dips|caps|maps|taps|naps|laps|claps|hoops|loops|ropes|grapes|tapes|pipes|wipes|lamps|bumps|camps|helps"],
+  ["/sk/ /sp/","desk|mask|task|ask|risk|tusk|dusk|husk|whisk|disc|flask|clasp|asp|gasp|crisp|grasp|rasp|wasp|lisp|wisp"],
+  ["/ns/ /ls/ /fs/","dance|once|fence|prince|bounce|pounce|France|mince|wince|rinse|glance|ounce|balance|entrance|ambulance|else|pulse|false|laughs|roofs|cliffs|puffs"]]],
+ s_mcl:["medial","/s/ next to consonants within words",[
+  ["/st/","monster|mister|plaster|faster|poster|roster|rooster|lobster|hamster|toaster|coaster|custard|mustard|yesterday|restaurant|Australia|Easter|western|eastern|pasta|hospital|destroy|mistake|fantastic|plastic|elastic"],
+  ["/sk/ /sp/","basket|biscuit|whisker|whisper|esky|mosquito|husky|rascal|escape|escalator|crispy|respect|inspect|teaspoon"],
+  ["/ks/ /ps/ /ns/ /ls/","taxi|boxer|mixer|boxing|foxy|next|text|extra|expert|explore|explain|lipstick|pencil|fancy|bouncy|dancer|answer|concert|council|cancel|also|insect|inside|baseball|houseboat|crossword|ice cream|investigator"]]],
+ s_ini:["initial","/s/ word-initial",[
+  ["1 syllable","sun|sea|saw|sit|see|say|sew|sock|sack|seal|soap|seed|salt|sign|suit|sink|sand|soup|safe|sail|same|sad|sat|set|sell|send|self|soft|song|sing|sick|side|sight|sip|soak|soil|sore|sort|soon|some|son|sum|surf|sword|saint|save|seat|seem|seen|serve"],
+  ["2 syllables","seven|sofa|salad|sandal|sailor|salmon|salty|sandy|silly|silver|simple|singer|sibling|circle|city|cider|ceiling|cellar|centre|summer|sunny|Sunday|supper|sudden|sorry|soccer|socket|soapy|sewing|seagull|seaweed|seatbelt|sunhat|sunburn|sunlight|surfboard|surfing|somewhere|something"],
+  ["3+ syllables","Saturday|celery|cereal|cinema|circular|satellite|September|seventeen|seventy|sultana|sunflower|superman|supermarket|celebrate|salamander|submarine|syllable|serviette|certificate|sanitary"]]],
+ s_med:["medial","/s/ within words (between vowels)",[
+  ["2 syllables","messy|fussy|bossy|glossy|mossy|lacy|icy|racing|racer|icing|kissing|missing|passing|guessing|dressing|crossing|bison|basin|fossil|lasso|bassoon|blossom|possum|parcel|whistle|castle|wrestle|muscle|fasten|listen|glisten|awesome|lesson|person|beside|decide|receipt|myself|himself|yourself|croissant"],
+  ["3+ syllables","dinosaur|casserole|bicycle|tricycle|unicycle|motorcycle|recipe|medicine|grasshopper|December|possible|impossible|personal|officer|principal|pharmacy|policeman|babysitter"]]],
+ s_fin:["final","/s/ word-final (after a vowel)",[
+  ["ee and i vowels","kiss|miss|this|hiss|bliss|piece|peace|geese|fleece|niece|grease"],
+  ["1 syllable","bus|yes|ice|mouse|house|horse|nurse|purse|goose|rice|dice|case|gas|dress|mess|less|guess|boss|toss|moss|cross|loss|pass|grass|glass|class|brass|face|race|lace|place|base|nice|mice|price|twice|moose|loose|voice|us|plus|fuss|floss|worse|verse|course|force"],
+  ["2+ syllables","lettuce|octopus|platypus|walrus|cactus|tennis|palace|necklace|office|notice|practice|promise|bonus|minus|virus|focus|campus|compass|actress|address|mattress|fortress|waitress|harness|careless|endless|happiness|darkness|kindness|witness|famous|nervous|curious|furious|enormous|fabulous|eucalyptus|hippopotamus|police|increase|release"]]],
+ s_hard:["hard","Two sibilants (harder)",[["","sits|seats|suits|skates|squirts|six|socks|sauce|slice|space|spice|source|sister|scissors|season|sausage|sunset|sunrise|sunscreen|sunglasses|sneeze|squeeze|speech|sandwich|saucepan|Christmas|princess|circus|surface|service|success|recess|rhinoceros|glasses|buses|faces|horses|houses|stairs|swimmers|sneakers|snakes|sums|sails|shorts|jets|jackets|juice|juicer|jigsaw|passenger|messenger|vaccination|consultation|synthesizer|sausage sizzle|fish and chips"]]],
+ s_load:["hard","Loaded sentences (later)",[["","Sam sat on the bus beside his sister.|Six silly seals sat in the sun.|Sophie saw a possum on the fence.|The nurse lost her purse on the bus.|Our class sang a song at assembly.|Please pass the sauce and the salt.|Simon's socks smell like sausages.|Sally slipped on the icy steps.|A snake slid across the grass.|Seven spiders spun silver webs."]]],
+
+ /* /dz/ and /z/ */
+ z_dz_easy:["bridge","/dz/ final, ee and i vowels",[["","kids|lids|beads|weeds|reads|needs|feeds|leads|bids|grids|deeds|reeds"]]],
+ z_dz:["bridge","/dz/ final, other vowels",[
+  ["1 syllable","beds|roads|toads|birds|words|heads|pads|rides|hides|clouds|crowds|foods|moods|woods|hoods|goods|cards|yards|boards|cords|lords|herds|buds|pods|rods|nods|dads|lads|ads|grades|trades|blades|raids|maids|braids|tides|guides|brides|codes|loads"],
+  ["Consonant + /dz/","ends|bends|lends|friends|hands|bands|lands|ponds|bonds|winds|finds|minds|kinds|blinds|pounds|rounds|hounds|fields|holds|folds|colds|worlds|builds"],
+  ["2+ syllables","cupboards|keyboards|backyards|rewards|records|hundreds|diamonds|almonds|weekends|playgrounds|backgrounds|pyramids|orchids|islands|lifeguards|blackboards|whiteboards|billboards|forwards|backwards|towards|upwards|downwards|afterwards|birthday cards"]]],
+ z_dz_pairs:["pairs","d → dz pairs",[["","bed–beds|kid–kids|lid–lids|road–roads|toad–toads|bird–birds|word–words|head–heads|hand–hands|bead–beads|weed–weeds|cloud–clouds|card–cards|pond–ponds|friend–friends|field–fields"]]],
+ z_dz_phr:["phrases","/dz/ phrases",[["","two beds|ten kids|many roads|five birds|new words|four hands|big clouds|wet weeds|red lids|my friends|many friends|we are friends|three green toads|a bag of beads|I need the cards|open fields|hot winds|a pack of cards|both hands|tall weeds"]]],
+ z_dz_sent:["sentences","/dz/ word at the end",[["","I have two beds|We feed the birds|Look at the big clouds|I like my friends|Hold my hands|We read new words|The frog hid in the weeds|Put on the lids|We played cards|I met the kids|The men are on the roads|We ran in the fields|Bring both hands|I painted the boards|We looked in the cupboards"]]],
+ z_fcl:["clusters","/z/ in word-final clusters",[
+  ["/bz/ /gz/","cabs|crabs|tubs|cubs|knobs|webs|ribs|bibs|robes|globes|cubes|bulbs|herbs|dogs|bags|bugs|legs|eggs|pigs|wigs|logs|frogs|hugs|mugs|rugs|tags|flags|pegs|twigs"],
+  ["/vz/ /mz/","gloves|waves|caves|leaves|hives|knives|wives|lives|doves|loves|moves|wolves|elves|curves|arms|farms|games|names|homes|combs|drums|thumbs|gums|plums|crumbs|dreams|teams|rooms|brooms|worms|lambs|times"],
+  ["/nz/ /ŋz/","beans|bins|pins|tins|fins|twins|pans|cans|fans|vans|pens|hens|buns|runs|bones|cones|phones|lines|trains|planes|brains|queens|greens|coins|lions|onions|ribbons|buttons|kittens|mittens|wagons|dragons|lemons|melons|crayons|rings|wings|kings|things|lungs"],
+  ["/lz/","balls|walls|dolls|bells|hills|bills|pills|wheels|heels|meals|eels|tails|nails|bowls|holes|rolls|tools|pools|girls|pearls|curls|owls|towels|apples|bottles|turtles|puddles"]]],
+ z_fin:["final","/z/ word-final (after a vowel)",[
+  ["ee and i vowels","bees|peas|keys|knees|trees|fleas|please|tease|breeze|freeze|these|is|his|fizz|quiz|whiz"],
+  ["1 syllable","buzz|fuzz|does|was|as|has|eyes|pies|ties|flies|cries|tries|prize|wise|rise|toes|nose|rose|hose|bows|crows|rows|goes|those|doze|froze|close|blues|news|lose|whose|bruise|cruise|ooze|boys|toys|noise|days|plays|trays|maze|daze|gaze|phase|raise|praise|blaze|cars|bars|doors|paws|claws|draws|laws|ears|years|tears|hers|purrs|cows|vows"],
+  ["2+ syllables","because|always|bananas|koalas|babies|ladies|puppies|bunnies|cookies|berries|lollies|movies|trophies|monkeys|donkeys|turkeys|tomatoes|potatoes|pianos|radios|volcanoes|heroes|rainbows|windows|pillows|elbows|eyebrows|flowers|towers|feathers|brothers|mothers|fathers|tigers|fingers|numbers|letters|colours|realise|recognise|advise|amaze|erase|applause|trapeze"]]],
+ z_ini:["initial","/z/ word-initial",[
+  ["1 syllable","zoo|zip|zap|zoom|zone|zinc|zing|zit|Zac|zig|zag|Zen|Zane"],
+  ["2+ syllables","zebra|zero|zipper|zombie|zany|zodiac|zucchini|zookeeper|Zimbabwe|Zambia|zillion|zinnia|zither|zeppelin|xylophone|Xavier|zooming|zipping|zapping|zipline|Zoe|Zara"]]],
+ z_med:["medial","/z/ within words",[
+  ["2 syllables","easy|busy|daisy|lazy|crazy|cosy|dizzy|fizzy|fuzzy|noisy|rosy|queasy|breezy|lousy|clumsy|flimsy|drowsy|music|closet|visit|present|pleasant|peasant|pheasant|desert|dessert|result|resort|reason|raisin|prison|poison|cousin|dozen|frozen|risen|lizard|wizard|blizzard|buzzard|hazard|puzzle|drizzle|fizzle|nozzle|muzzle|dazzle|nuzzle|weasel|easel|diesel|razor|laser|loser|user|visor|teaser|freezer|geyser|buzzer|blazer|buzzing|closing|losing|rising|raising|using|cruising|teasing|pleasing|freezing|thousand|husband|Thursday|Wednesday|Brisbane|Aussie|Tassie|mozzie|cozzie|kazoo|design|desire|deserve|reserve|preserve|observe|exam|exact"],
+  ["3+ syllables","museum|horizon|amazing|president|resident|hesitate|deposit|positive|visitor|physical|musical|magazine|limousine|bazooka|gazebo|resemble|example|advisor|mosaic|Tasmania|New Zealand"]]],
+ z_hard:["hard","Two sibilants (harder)",[["","zigzag|zebras|zeros|zoos|sneeze|squeeze|cheese|shoes|choose|size|scissors|season|seasons|sizzle|sneezy|cheesy|chosen|measles|tweezers|trousers|pyjamas|stars|jars|jaws|saws|snails|stones|slides|sides|sounds|sands|stands|sends|suds|spuds|spades|sleeves|stoves|shelves|swings|songs|jeans|jobs|slugs|salads|lizards|wizards|blizzards|dinosaurs|stories|sunnies|mozzies|cherries|teachers|showers|shadows|surprise|exercise|disease|Chinese|Japanese|Tuesday|zebra crossing"]]],
+ z_load:["hard","Loaded sentences (later)",[["","Zoe's cousin was at the zoo with the zebras.|The bees are buzzing around the roses.|His eyes close when he sneezes.|Those lazy lizards doze for days.|My cousin plays music on Tuesdays.|Zac's toys are in those boxes.|The boys chose prizes at the zoo.|It was easy to freeze the peas."]]],
+
+ /* ch */
+ ch_easy:["bridge","ch final, ee and i vowels",[["","each|beach|peach|teach|reach|leech|bleach|preach|itch|witch|which|rich|pitch|ditch|hitch|twitch|glitch|inch|pinch|finch|flinch|winch"]]],
+ ch_fin:["final","ch word-final",[
+  ["1 syllable","catch|match|hatch|patch|batch|latch|thatch|fetch|watch|notch|blotch|touch|much|hutch|Dutch|clutch|crutch|coach|poach|roach|couch|pouch|ouch|crouch|grouch|march|arch|porch|torch|perch|birch|lurch"],
+  ["2+ syllables","approach|attach|detach|cockroach|enrich|unlatch|rematch|outreach|eye patch|retouch|unhitch|bewitch"]]],
+ ch_nch:["clusters","ch after n and l (easiest way in)",[["","lunch|bunch|munch|punch|crunch|hunch|brunch|bench|wrench|trench|drench|French|branch|ranch|launch|pinch|inch|finch|winch|flinch|clench|quench|belch|mulch|gulch"]]],
+ ch_nch_phr:["phrases","-nch phrases (start here)",[["","eat lunch|time for lunch|I like lunch|a hot lunch|pack my lunch|a big bunch|a park bench|a long bench|on the bench|an inch|a tall branch|on the branch|a little pinch|a loud crunch|fruit punch|we can munch"]]],
+ ch_nch_sent:["sentences","-nch word at the end",[["","I ate my lunch|We had a yummy lunch|I packed my lunch|We waited on the bench|We found a park bench|Look at that bunch|We made fruit punch|The bird landed on a branch|Dad held the wrench|I heard a loud crunch|It grew an inch|Give it a little pinch|The cow went to the ranch|We ate brunch"]]],
+ ch_pairs:["pairs","t → ch pairs",[
+  ["Word-final","eat–each|beat–beach|peat–peach|cat–catch|mat–match|hat–hatch|pat–patch|bat–batch|wit–witch|pit–pitch|it–itch|hit–hitch|coat–coach|hut–hutch|art–arch|port–porch|mart–march|pert–perch|bent–bench|punt–punch"],
+  ["Word-initial","tip–chip|tin–chin|two–chew|tap–chap|top–chop|tick–chick|talk–chalk|tear–chair|time–chime|tore–chore|tubby–chubby|till–chill|tug–chug"]]],
+ ch_phr:["phrases","ch phrases",[["","eat lunch|a big watch|my peach|a ripe peach|on the beach|at the beach|a hot torch|a red couch|on the couch|play catch|light a match|an eye patch|a big bunch|I like lunch|too much|don't touch|under the arch|on the porch|a park bench|an inch|a little itch|they can teach|out of reach|a good coach|a kind witch|we can march|a tall birch|a loud crunch|a rabbit hutch|open the latch|he got rich|fruit punch"]]],
+ ch_sent:["sentences","ch word at the end",[["","I ate a peach|We went to the beach|Put it on the couch|Don't touch|Dad can catch|We had a yummy lunch|The bird went to the perch|The dog had an itch|I need my watch|Mum lit a match|We made fruit punch|The cat hid under the porch|Hold the torch|Meet my coach|The egg will hatch|The pirate had an eye patch|Thank you very much|Look at that bunch|They will march|He can teach|The ball went out of reach|We found a park bench|The rabbit ran into the hutch"]]],
+ ch_med:["medial","ch within words",[
+  ["Between vowels","teacher|kitchen|catcher|catching|watching|pitcher|butcher|hatchet|ratchet|ketchup|reaching|teaching|touching|richer|pitching|itching|hatching|matching|fetching|poaching|preaching|itchy|catchy|patchy|touchy|grouchy|peachy|preacher|coaching|voucher|Rachel|achoo|bachelor|nature|feature|creature|future|mature|natural"],
+  ["Next to consonants","picture|capture|culture|vulture|puncture|lecture|fracture|rupture|venture|denture|nurture|torture|adventure|furniture|temperature|departure|miniature|literature|overture|immature|premature|agriculture|architecture|manufacture|virtue|fortune|fortunate|actual|actually|mutual|ritual|punctual|eventually|congratulate|orchard|merchant|archer|urchin|marching|munching|punching|crunchy|lunchtime|benchtop|luncheon|rancher|enchant|handkerchief|artichoke|touchdown|watchdog|watchful|hatchback|patchwork|pitchfork|witchcraft"]]],
+ ch_ini:["initial","ch word-initial",[
+  ["1 syllable","chip|chin|chick|chill|cheek|cheer|cheap|cheat|chew|chop|chalk|chore|chart|charm|chat|chap|check|chain|chair|child|chime|chirp|chum|chunk|churn|choke|chook|chuck|chug|chomp|champ|chant|chimp"],
+  ["2 syllables","chicken|children|chimney|cherry|chilly|cheeky|cheerful|chubby|chapter|channel|chopping|chewing|cheetah|cheddar|chatty|charming|chipmunk|chilli|chocolate|chuckle|chalkboard|checkout|chairman|chairlift|chinwag|chutney|chowder|charcoal|China|Charlie|chatter|chirpy|choppy|chunky|chewy"],
+  ["3+ syllables","champion|cheerio|chihuahua|cheerleader|charity|chocolatey|chicken wing|chapter book|chattering|chimney top"]]],
+ ch_hard:["hard","Two sibilants (harder)",[["","church|cheese|choose|chose|chase|chess|chest|chips|chicks|chives|change|charge|challenge|chestnut|cherish|chopsticks|cheesecake|cheeseburger|chimpanzee|chickenpox|Chinese|chosen|search|such|speech|stitch|switch|sketch|scratch|stretch|snatch|screech|stench|sandwich|ostrich|spinach|research|hopscotch|butterscotch|stopwatch|matches|peaches|beaches|crutches|branches|lunchbox|scratchy|stretchy|question|mixture|texture|statue|signature|century|nachos|purchase|exchange|franchise|fish and chips"]]],
+ ch_load:["hard","Loaded sentences (later)",[["","Charlie chose cheese and chicken for lunch.|The teacher watched the children march.|Chop the chocolate in the kitchen.|Which chair did Rachel choose?|The chook scratched near the church bench.|Chester munched a crunchy peach on the beach.|Check the chart on the kitchen bench.|Chilly children chew chewy cherries."]]],
+
+ /* sh */
+ sh_fin:["final","sh word-final",[
+  ["ee and i vowels","fish|dish|wish|leash|quiche|finish|radish|Irish"],
+  ["1 syllable","wash|push|bush|brush|crush|rush|hush|mush|blush|flush|plush|cash|mash|bash|dash|rash|crash|flash|trash|clash|lash|hash|fresh|mesh|flesh|posh|gosh"],
+  ["2+ syllables","polish|rubbish|punish|vanish|publish|English|Turkish|British|goldfish|catfish|crayfish|paintbrush|toothbrush|hairbrush|eyelash|mouthwash|carwash|nourish|flourish|perish|foolish|babyish|reddish|greenish|yellowish|accomplish|demolish|abolish|replenish|bulrush"]]],
+ sh_pairs:["pairs","ch → sh pairs",[
+  ["Word-final","catch–cash|match–mash|watch–wash|ditch–dish|witch–wish|hutch–hush|much–mush|batch–bash|latch–lash|crutch–crush|leech–leash|march–marsh"],
+  ["Word-initial","chip–ship|chop–shop|chew–shoe|cheap–sheep|chin–shin|chair–share|cheat–sheet|chore–shore"]]],
+ sh_phr:["phrases","sh phrases",[["","a big fish|a red dish|make a wish|a little push|a hair brush|in the bush|pay with cash|a loud crash|a bright flash|take out the rubbish|a pet goldfish|a red rash|really fresh|time to wash|don't rush|a toothbrush|a paintbrush|I can finish|nail polish|a red radish|learning English"]]],
+ sh_sent:["sentences","sh word at the end",[["","I caught a fish|Put it in the dish|I made a wish|Give it a push|We went to the bush|I need my brush|Dad paid with cash|We heard a loud crash|The camera made a flash|Take out the rubbish|I have a pet goldfish|We bought it fresh|Time to wash|We had to rush|Wait until I finish|Mum put on nail polish|I ate a radish|We are learning English"]]],
+ sh_shr:["clusters","shr- and sh next to consonants",[
+  ["shr-","shrimp|shrink|shrub|shrug|shred|shriek|shrill|shrine|shrivel|shrank|shrunk|Shrek"],
+  ["Within words","mushroom|milkshake|handshake|bookshelf|eggshell|nutshell|worship|friendship|membership|battleship|flagship|warship|T-shirt|nightshirt|undershirt|washcloth|dishcloth|washroom|bushfire|bushwalk|bushland|lampshade|bashful|wishful|wishbone|dashboard|flashlight|marshmallow|action|fraction|fiction|mention|attention|direction|mansion|pension|tension|invention|dictionary"]]],
+ sh_ini:["initial","sh word-initial",[
+  ["1 syllable","ship|shop|shoe|she|show|shy|sheep|sheet|shell|shed|shelf|shin|shirt|short|shark|sharp|share|shape|shake|shade|shave|shine|shout|shut|shock|shot|shore|sure|shawl|shoot|shook|should|shack|shame|shear|shield|shift|chef|chute"],
+  ["2 syllables","shadow|shampoo|shallow|shaky|shady|shaving|shelter|shepherd|sheriff|shiny|shiver|shopping|shoulder|shovel|shower|shuffle|shutter|shuttle|sugar|sharpen|shaker|shortbread|shortcut|shipwreck|sherbet|shimmer|shabby|shaggy|sharing|shining|shouting|showing|Sharon|Sheila|Shannon|chalet|champagne"],
+  ["3+ syllables","shivering|shimmering|shopkeeper|chandelier|chaperone|sugary|shopping bag|shopping trolley"]]],
+ sh_med:["medial","sh within words (between vowels)",[
+  ["2 syllables","fishing|washing|pushing|brushing|wishing|crushing|rushing|mashing|flashing|crashing|fisher|washer|usher|bushy|mushy|pushy|fishy|flashy|cushion|fashion|mission|passion|ocean|lotion|motion|potion|notion|nation|patient|ancient|tissue|issue|pressure|machine|cashier|cashew|brochure|ashore|assure|partial|crucial|facial"],
+  ["3+ syllables","vacation|location|donation|emotion|addition|condition|tradition|ignition|electrician|politician|official|initial|parachute|fisherman|eyeshadow|pincushion|washable|fashionable|national|emotional|traditional|additional|invitation|information|operation|population|decoration|permission|admission"]]],
+ sh_hard:["hard","Two sibilants (harder)",[["","shoes|shops|ships|shush|shellfish|shoelace|shoebox|sunshine|seashell|starfish|swordfish|jellyfish|selfish|squash|splash|smash|slosh|swish|sash|stash|station|session|special|social|delicious|precious|spacious|cautious|sweatshirt|spaceship|championship|dishwasher|washing machine|shadows|showers|shelves|cherish|childish|moustache|musician|magician|education|celebration|conversation|imagination|expression|extension|insurance|sushi|fish and chips"]]],
+ sh_load:["hard","Loaded sentences (later)",[["","Sharon washed the shiny dishes.|Shane pushed the shopping trolley.|The fisherman showed us a shark.|She brushed the sheep in the shed.|Shall we share the milkshake?|Shelly wished for new shoes.|The ship crashed near the shore.|Shh, the sheep are in the shade."]]],
+
+ /* j (dg) */
+ j_easy:["bridge","j final, ee and i vowels",[["","bridge|fridge|ridge|midge|hinge|fringe|cringe|binge|twinge"]]],
+ j_fin:["final","j word-final",[
+  ["1 syllable","age|cage|page|wage|rage|edge|hedge|ledge|wedge|pledge|badge|fudge|budge|nudge|grudge|trudge|dodge|lodge|large|barge|urge|merge|verge|forge|gorge|huge|gauge"],
+  ["2+ syllables","cabbage|bandage|package|village|cottage|garbage|luggage|baggage|image|damage|manage|marriage|carriage|courage|cartridge|porridge|partridge|language|average|beverage|college|knowledge|privilege|heritage|advantage|engage|enrage|birdcage|footbridge|drawbridge|rampage|teenage|voyage|vintage|wreckage|blockage|mileage|footage|orphanage|pilgrimage"]]],
+ j_nge:["clusters","j after n and l",[["","orange|range|arrange|hinge|fringe|cringe|lunge|plunge|lounge|revenge|binge|twinge|bulge|indulge"]]],
+ j_pairs:["pairs","d → j pairs",[
+  ["Word-final","aid–age|paid–page|wade–wage|raid–rage|head–hedge|led–ledge|Ed–edge|bud–budge|bad–badge|rid–ridge|bard–barge|lard–large"],
+  ["Word-initial","dam–jam|dog–jog|dump–jump|day–jay|dot–jot|deep–jeep|dig–jig|door–jaw|dab–jab|dug–jug|dolly–jolly|dear–jeer|debt–jet"]]],
+ j_phr:["phrases","j phrases",[["","a big cage|turn the page|on the bridge|in the fridge|a red badge|a green hedge|on the edge|a ripe orange|peel an orange|a long barge|eat fudge|a bit of fudge|don't budge|a little nudge|a narrow ledge|a bird cage|full of rage|a door hinge|a long fringe|a comfy lounge|a deep plunge|under the bridge|a tiny midge|a potato wedge|a mountain ridge|a little village|a red cabbage|a new bandage|heavy luggage|a big package|a tiny cottage|warm porridge|a new language|a royal carriage"]]],
+ j_sent:["sentences","j word at the end",[["","The bird went into the cage|Turn the page|We ran over the bridge|Put the milk in the fridge|I got a new badge|The ball went over the hedge|Keep away from the edge|I ate an orange|Nan made fudge|The rock would not budge|We live in a little village|I don't like cabbage|Mum put on a bandage|Dad carried the luggage|A man delivered the package|I like warm porridge|We are learning a new language|The boat went under the bridge"]]],
+ j_med:["medial","j within words",[
+  ["Between vowels","magic|tragic|logic|pigeon|major|pager|wager|badger|ledger|lodger|dodgy|edgy|fidget|gadget|budget|midget|widget|budgie|digit|rigid|fragile|agile|region|legion|legend|agent|pageant|Fiji|rajah|imagine|origin|original|religion|tragedy|apology|biology|technology|vegetable|Vegemite|veggie|refrigerator|vegetarian|intelligent|teenager|manager|villager|educate|graduate|individual|gradual|majority|hydrogen|nitrogen"],
+  ["Next to consonants","angel|danger|ranger|manger|engine|enjoy|enjoyment|injure|injury|margin|urgent|energy|allergy|object|project|reject|inject|adjective|banjo|ninja|hijack|hedgehog|dungeon|angelic|detergent|rejoin|conjure|plunger"]]],
+ j_ini:["initial","j word-initial",[
+  ["1 syllable","jam|jar|jet|jug|jog|job|jaw|joy|Jack|Jill|Jim|Joe|June|jeep|jump|junk|joke|jab|jail|jade|join|joint|jolt|germ|gem|gym|gel"],
+  ["2 syllables","jacket|jelly|jumper|jungle|juggle|jolly|journey|jockey|joker|junior|jumbo|jumpy|joyful|jabber|jaguar|jaffle|jackpot|jewel|jetty|giant|gentle|gently|genie|giraffe|gerbil|germy|jogging|joining|jumping|joking|Japan|July|joey|juggler|German|Jenny|Jordan"],
+  ["3+ syllables","jellybean|jacaranda|jackaroo|January|Jamaica|jamboree|jewellery|gigantic|general|gentleman|geography|geometry|Germany|jubilee|juvenile"]]],
+ j_hard:["hard","Two sibilants (harder)",[["","judge|George|ginger|gingerbread|jeans|just|juice|juicy|jigsaw|jersey|jealous|justice|gymnast|gymnastics|genius|generous|jellyfish|journalist|jumpsuit|Jessie|stage|sledge|smudge|sponge|strange|stranger|change|charge|challenge|message|sausage|passage|postage|storage|hostage|shortage|percentage|pyjamas|soldier|surgeon|sergeant|subject|adjust|majesty|register|strategy|emergency|oranges|messenger|passenger|magician|injection|objection|procedure|schedule|orange juice"]]],
+ j_load:["hard","Loaded sentences (later)",[["","Jack put the orange juice in the fridge.|Jenny jumped over the hedge.|The giant giraffe enjoyed the jungle.|George packed his pyjamas and a jumper.|Jess made a jam jaffle and a Vegemite sandwich.|The magician juggled jelly beans on the stage.|A joey jumped by the jacaranda.|Jordan's budgie dodged the cage door."]]],
+
+ /* zh */
+ zh_syl:["bridge","zh in syllables",[["","ee-zh|ay-zh|oo-zh|ee-zher|eh-zher|ay-zhun|i-zhun|oo-zhun"]]],
+ zh_fin:["final","zh word-final",[["","beige|rouge|mirage|collage|montage|barrage|camouflage|luge|garage"]]],
+ zh_sure:["medial","zh within words: -sure",[["","measure|treasure|pleasure|leisure|closure|composure|enclosure|azure|measuring|treasury|treasurer|pleasurable|measurement"]]],
+ zh_sion:["medial","zh within words: -sion, -sual and others",[
+  ["-sion","vision|television|division|collision|erosion|invasion|occasion|illusion|conclusion|confusion|fusion|revision|provision|version|equation|inclusion|intrusion|abrasion|lesion|adhesion|corrosion|evasion|delusion|allusion|infusion"],
+  ["-sual","usual|usually|unusual|casual|casually|visual|visually"],
+  ["Others","Asia|Persia|genre|regime|déjà vu"]]],
+ zh_phr:["phrases","zh phrases",[["","a treasure map|buried treasure|the usual|a tape measure|turn on the television|a great pleasure|a head-on collision|a beige hat|in the garage|an optical illusion|long division|perfect vision|a casual day|an unusual bird|leisure time|a treasure hunt|a rare occasion|a new version"]]],
+ zh_sent:["sentences","zh word at the end",[["","We found the treasure|I need a tape measure|Turn off the television|That bird looked unusual|We did long division|The car went in the garage|I wore beige|It gave me great pleasure|He wore the usual|The owl had good vision|It felt like an illusion|We came to a conclusion|It ended in confusion|I read the new version"]]],
+ zh_hard:["hard","Two sibilants (harder)",[["","decision|explosion|precision|supervision|excursion|exposure|seizure|massage|sabotage|corsage|prestige|persuasion|seclusion|transfusion|treasure chest|television show|measuring jug|casual shoes|unusual shapes"]]],
+ zh_load:["hard","Loaded sentences (later)",[["","We usually watch television in the garage.|I measure the treasure with pleasure.|It was an unusual decision.|The explosion caused confusion.|A casual beige jumper is my usual.|On rare occasions we visit Asia."]]]
+};
+
+/* ---------- Sound profiles ---------- */
+const CH_BR=["ch_nch","ch_nch_phr","ch_nch_sent","ch_easy","ch_fin","ch_pairs","ch_phr","ch_sent"], J_BR=["j_easy","j_fin","j_nge","j_pairs","j_phr","j_sent"];
+const PROFILES = {
+ "/s/":{steps:S_STEPS,stop:"/t/",bridge:"/ts/",adapted:false,ph:"It's a boy",
+  route:[["sfwf","/s/ word-final after a vowel"],["st","/s/ in clusters, starting with /st/"]],
+  map:{1:["dr_t"],2:["dr_s2"],3:["dr_s3"],4:["s_ts_phr","s_ts_easy"],5:["s_ts_sent","s_ts_easy","s_ts","s_ts_pairs"],6:["dr_s6"],7:{sfwf:["s_fin","s_st","s_sp"],st:["s_st","s_sp","s_fin"]},8:["s_st","s_sp","s_sk","s_sm","s_sl","s_ts_mid","s_3cl"],9:["s_ini"],10:["s_med","s_mcl","s_fin","s_fcl_st","s_fcl","s_hard","s_load"]},
+  bank:["dr_t","dr_s2","dr_s3","dr_s6","s_ts_easy","s_ts","s_ts_pairs","s_ts_phr","s_ts_sent","s_fin","s_st","s_sp","s_sk","s_sm","s_sl","s_3cl","s_fcl_st","s_fcl","s_ts_mid","s_ini","s_med","s_mcl","s_hard","s_load"],br:[]},
+ "/z/":{steps:Z_STEPS,stop:"/d/",bridge:"/dz/",adapted:true,ph:"ten kids",
+  tip:"If /s/ is already established, try simply turning the voice on (sss → zzz) before running the whole ladder. Bowen notes /z/ may or may not need its own work.",
+  route:[["sfwf","/z/ word-final after a vowel"],["cl","/z/ in word-final clusters"]],
+  map:{1:["dr_d"],2:["dr_z2"],3:["dr_z3"],4:["z_dz_phr","z_dz_easy"],5:["z_dz_sent","z_dz_easy","z_dz","z_dz_pairs"],6:["dr_z6"],7:{sfwf:["z_fin","z_fcl"],cl:["z_fcl","z_fin"]},8:["z_fcl"],9:["z_ini"],10:["z_med","z_fin","z_hard","z_load"]},
+  bank:["dr_d","dr_z2","dr_z3","dr_z6","z_dz_easy","z_dz","z_dz_pairs","z_dz_phr","z_dz_sent","z_fin","z_fcl","z_ini","z_med","z_hard","z_load"],br:[]},
+ "sh":{steps:SH_STEPS,stop:"/t/",bridge:"“ch”",adapted:true,ph:"eat lunch",
+  tip:"The bridge sound here is “ch”, the same way /ts/ is the bridge for /s/.",
+  map:{1:["dr_t"],2:["dr_ch2"],3:["dr_ch3"],4:["ch_nch_phr","ch_nch","ch_phr","ch_easy"],5:["ch_nch_sent","ch_nch","ch_sent","ch_easy","ch_fin","ch_pairs"],6:["dr_ch6","sh_pairs"],7:["sh_fin","sh_phr","sh_sent","sh_pairs"],8:["sh_shr"],9:["sh_ini","sh_pairs"],10:["sh_med","sh_hard","sh_load","sh_fin","sh_ini"]},
+  bank:["dr_t","dr_ch2","dr_ch3","dr_ch6","ch_nch","ch_nch_phr","ch_nch_sent","ch_easy","ch_fin","ch_pairs","ch_phr","ch_sent","sh_pairs","sh_fin","sh_phr","sh_sent","sh_shr","sh_ini","sh_med","sh_hard","sh_load"],br:CH_BR},
+ "zh":{steps:ZH_STEPS,stop:"/d/",bridge:"“j”",adapted:true,ph:"in the fridge",
+  tip:"The bridge sound here is “j”. If “sh” is already established, try turning the voice on first.",
+  map:{1:["dr_d"],2:["dr_j2"],3:["dr_j3"],4:["j_phr","j_easy"],5:["j_sent","j_easy","j_fin","j_pairs"],6:["dr_j6"],7:["zh_syl","zh_fin"],8:["zh_sure"],9:["zh_sion"],10:["zh_phr","zh_sent","zh_hard","zh_load"]},
+  bank:["dr_d","dr_j2","dr_j3","dr_j6","j_easy","j_fin","j_pairs","j_phr","j_sent","zh_syl","zh_fin","zh_sure","zh_sion","zh_phr","zh_sent","zh_hard","zh_load"],br:J_BR},
+ "ch":{steps:CH_STEPS,stop:"/t/",bridge:"“ch”",adapted:true,ph:"eat lunch",
+  tip:"For ch the bridge is the target itself, so steps 1–5 are most of the work. This ladder starts ch after /n/ (lunch, bench), then moves to ch after a vowel at step 7.",
+  map:{1:["dr_t"],2:["dr_ch2"],3:["dr_ch3"],4:["ch_nch_phr","ch_nch","ch_phr","ch_easy"],5:["ch_nch_sent","ch_nch","ch_sent","ch_easy","ch_fin","ch_pairs"],6:["dr_ch6"],7:["ch_easy","ch_fin","ch_phr","ch_sent","ch_pairs"],8:["ch_med"],9:["ch_ini","ch_pairs"],10:["ch_hard","ch_load","ch_ini","ch_med","ch_fin"]},
+  bank:["dr_t","dr_ch2","dr_ch3","dr_ch6","ch_nch","ch_nch_phr","ch_nch_sent","ch_easy","ch_fin","ch_pairs","ch_phr","ch_sent","ch_med","ch_ini","ch_hard","ch_load"],br:[]},
+ "dg":{steps:J_STEPS,stop:"/d/",bridge:"“j”",adapted:true,ph:"in the fridge",
+  tip:"For j the bridge is the target itself. If “ch” is already established, try turning the voice on first.",
+  map:{1:["dr_d"],2:["dr_j2"],3:["dr_j3"],4:["j_phr","j_easy"],5:["j_sent","j_easy","j_fin","j_pairs"],6:["dr_j6"],7:["j_nge"],8:["j_med"],9:["j_ini","j_pairs"],10:["j_hard","j_load","j_ini","j_med","j_fin"]},
+  bank:["dr_d","dr_j2","dr_j3","dr_j6","j_easy","j_fin","j_nge","j_pairs","j_phr","j_sent","j_med","j_ini","j_hard","j_load"],br:[]}
+};
+const GROUPS=[["all","All"],["bridge","Bridge"],["pairs","Pairs"],["phrases","Phrases"],["sentences","Sentences"],["final","Final"],["clusters","Clusters"],["medial","Within word"],["initial","Initial"],["hard","Harder"]];
+function prof(c){return PROFILES[c&&c.sound]||PROFILES["/s/"];}
+function stepsOf(c){return prof(c).steps;}
+function bankItems(id){return BANK[id][2].map(([l,w])=>[l,w.split("|")]);}
+function bankFlat(id){return [].concat(...bankItems(id).map(x=>x[1]));}
+function bankGroup(p,id){return p.br.includes(id)?"bridge":BANK[id][0];}
+function bankCount(snd){return PROFILES[snd].bank.reduce((n,id)=>n+bankFlat(id).length,0);}
+function levelsFor(c,n){
+  const ids=stepListIds(c,n); if(!ids.length) return [];
+  const L=[]; const clean=t=>t.replace(/^Drill: /,"");
+  const first=bankItems(ids[0]); const drill=ids[0].startsWith("dr_");
+  if(first.length>1){
+    first.forEach(([lab,ws],i)=>{
+      const name=lab||clean(BANK[ids[0]][1]);
+      if(drill||i===0){L.push({name:name+", you model",cue:"m",items:ws});L.push({name:name+", child alone",cue:"i",items:ws});}
+      else L.push({name:name+", child alone",cue:"i",items:ws});
+    });
+  } else {
+    const ws=first[0][1], name=clean(BANK[ids[0]][1]);
+    L.push({name:name+", you model",cue:"m",items:ws});
+    L.push({name:name+", child alone",cue:"i",items:ws});
+    if(ids[1]) L.push({name:clean(BANK[ids[1]][1])+", child alone",cue:"i",items:bankFlat(ids[1])});
+  }
+  const shortT=t=>clean(t).split(" (")[0].split(",")[0].replace(/ first$/,"");
+  L.forEach(l=>{const base=l.name.replace(/, (you model|child alone)$/,""); const who=l.cue==="m"?"copy":"alone";
+    l.grp=shortT(base); l.short=(first.length>1||l!==L[0]&&l!==L[1])?l.grp+", "+who:(who[0].toUpperCase()+who.slice(1));});
+  L.forEach(l=>{l.items=l.items.filter(w=>picFor(w)).concat(l.items.filter(w=>!picFor(w)));});
+  return L.slice(0,6).map((l,i)=>Object.assign(l,{id:n+String.fromCharCode(97+i)}));
+}
+function lvState(c,n){
+  c.lv=c.lv||{}; const st=c.lv[n]=c.lv[n]||{i:0,run:0,miss:0};
+  const L=levelsFor(c,n); if(st.i>L.length-1) st.i=Math.max(0,L.length-1); return st;
+}
+function lvItem(lv){const p=(S.pos[lv.id]||0)%lv.items.length;return lv.items[p];}
+function stepListIds(c,n){const m=prof(c).map[n];if(!m)return[];return Array.isArray(m)?m:(m[c.route]||m[Object.keys(m)[0]]);}
+
+const READY = [
+ {k:"td",t:"/t/ and /d/ correct in natural speech",s:"Bowen: don’t start the butterfly procedure until these are in place."},
+ {k:"age",t:"Age 4+ (or younger and clearly follows placement instructions)",s:""},
+ {k:"pos",t:"Tongue position taught",s:"“ee”/“i” tongue shape: strong wings on the teeth, groove down the middle, a straight shot of air."},
+ {k:"oldnew",t:"Old way vs new way discussed",s:"Child knows, in simple terms, what you are working on together."},
+ {k:"disc",t:"Hears the old way in your speech",s:"Auditory discrimination of the lateral or palatal error in someone else’s speech."},
+ {k:"self",t:"Starting to hear it in their own speech",s:"Self-monitoring; keep building through therapy."},
+ {k:"stim",t:"Stimulability tried",s:"Demonstrate and model the target sound first. If they imitate it, you might not need the full procedure."}
+];
+
+const RES = {ok:{l:"Correct",s:"✓"},L:{l:"Lateral",s:"L"},P:{l:"Palatal",s:"P"},D:{l:"Dental",s:"D"},O:{l:"Other",s:"O"}};
+const CUES = {m:{l:"Model",s:"m"},c:{l:"Cued",s:"c"},i:{l:"Indep.",s:"i"}};
+const SOUNDS = ["/s/","/z/","sh","zh","ch","dg"];
+const SLAB = {"/s/":"/s/","/z/":"/z/","sh":"sh /ʃ/","zh":"zh /ʒ/","ch":"ch /tʃ/","dg":"j /dʒ/"};
+function slab(k){return SLAB[k]||k;}
+
+/* ---------- state ---------- */
+const S = {mode:"loading", db:null, uid:null, dl:null, clients:{}, active:null, view:null, tab:"session",
+  draft:null, ladderOpen:false, open:{}, pos:{}, adding:false, confirmDel:false, pending:false, chainP:{}, bankSound:null, bankFilter:"all", bankQ:""};
+
+const $app = document.getElementById("app");
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => "c" + Math.random().toString(36).slice(2,10);
+const clone = o => JSON.parse(JSON.stringify(o));
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2200);}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+function newClient(code,sound,started){
+  return {id:uid(),code:code,sound:sound||"/s/",started:started||today(),currentStep:1,steps:{},ready:{},route:"",
+    settings:{thr:80,n:2,min:10,up:5,down:2},custom:{},sessions:[],created:Date.now()};
+}
+function exampleClient(){
+  const c=newClient("EX (example)","/s/","2026-08-20"); c.example=true;
+  c.ready={td:true,age:true,pos:true,oldnew:true,disc:true,self:false,stim:true};
+  const mk=(date,step,seq,stim,notes)=>({id:uid(),date,step,trials:seq.split(" ").map(x=>({r:x.split(":")[0],c:x.split(":")[1]})),stimuli:stim,notes,home:true});
+  c.sessions=[
+    mk("2026-08-20",1,"ok:m ok:m L:m ok:m ok:c ok:c ok:i ok:i ok:i ok:i ok:i ok:i",[], "Schwa between /t/s early on; cleared with “ee” bridge."),
+    mk("2026-08-27",2,"ok:m L:m ok:c ok:c L:i ok:i ok:i ok:i ok:i ok:i ok:i ok:i",[],"Heard the hiss between t’s after 3 models."),
+    mk("2026-09-03",3,"L:m ok:m L:c ok:c ok:c L:i ok:i L:i ok:i ok:i ok:i ok:i",[],"Lateral leak when tired. Held at step 3."),
+    mk("2026-09-10",3,"ok:c ok:c ok:i ok:i ok:i ok:i L:i ok:i ok:i ok:i ok:i ok:i",[],"Much sharper /ts/."),
+    mk("2026-09-17",3,"ok:i ok:i ok:i ok:i ok:i ok:i ok:i ok:i L:i ok:i ok:i ok:i",[],"Easy and relaxed. Moving to step 4."),
+    mk("2026-09-24",4,"ok:m L:c ok:c ok:i L:i ok:i ok:i P:i ok:i ok:i",["It's a boy","He eats meat","It's tall"],"Palatal once on “eats meat”."),
+    mk("2026-10-01",4,"ok:c ok:i ok:i ok:i ok:i L:i ok:i ok:i ok:i ok:i ok:i ok:i",["It's a cow","It's good","It eats grain"],"")
+  ];
+  c.steps={1:{status:"mastered",date:"2026-08-27"},2:{status:"mastered",date:"2026-09-03"},3:{status:"mastered",date:"2026-09-24"}};
+  c.currentStep=4; return c;
+}
+
+/* ---------- persistence ---------- */
+function colRef(){return S.db.collection("data/users/"+S.uid);}
+S.unsaved={};
+function save(c){
+  if(c.example || S.mode!=="live") return Promise.resolve();
+  const body=clone(c);
+  S.unsaved[c.id]=c;
+  const prev=S.chainP[c.id]||Promise.resolve();
+  const p=prev.catch(()=>{}).then(()=>colRef().doc(c.id).set(body)).then(()=>{if(S.unsaved[c.id]===c)delete S.unsaved[c.id];}).catch(e=>{
+    delete S.unsaved[c.id];
+    toast(e&&e.code==="quota_exceeded"?"Storage is full. Delete an old client to free space.":"Couldn’t save. Check your connection and try again.");
+  });
+  S.chainP[c.id]=p; return p;
+}
+let saveT={}; function saveSoon(c){clearTimeout(saveT[c.id]);saveT[c.id]=setTimeout(()=>save(c),700);}
+
+function draftKey(){return "bt-draft-"+(S.active||"");}
+function loadDraft(){
+  const d=lsGet(draftKey());
+  const c=cur();
+  S.draft = d && d.trials ? d : {date:today(),cue:"i",trials:[],stimuli:[],notes:"",home:true,phrase:""};
+  if(c && S.draft.step==null) S.draft.step=c.currentStep;
+}
+function keepDraft(){lsSet(draftKey(),S.draft);}
+
+/* ---------- helpers ---------- */
+function cur(){return S.clients[S.active]||null;}
+function viewStep(){const c=cur();return S.view||(c?c.currentStep:1);}
+function stats(trials){
+  const t=trials.length, ok=trials.filter(x=>x.r==="ok").length;
+  const ind=trials.filter(x=>x.c==="i"), iok=ind.filter(x=>x.r==="ok").length;
+  const err={L:0,P:0,D:0,O:0}; trials.forEach(x=>{if(err[x.r]!=null)err[x.r]++;});
+  return {t,ok,pct:t?Math.round(ok/t*100):null,it:ind.length,iok,ipct:ind.length?Math.round(iok/ind.length*100):null,err};
+}
+function readiness(c,step){
+  const ss=c.sessions.filter(s=>s.step===step).slice(-c.settings.n);
+  if(ss.length<c.settings.n) return {ready:false,ss};
+  const ok=ss.every(s=>{const st=stats(s.trials);return st.it>=c.settings.min && st.ipct>=c.settings.thr;});
+  return {ready:ok,ss};
+}
+function daysAt(c,step){
+  const ss=c.sessions.filter(s=>s.step===step); if(!ss.length) return 0;
+  const a=new Date(ss[0].date), b=new Date(ss[ss.length-1].date); return Math.round((b-a)/864e5);
+}
+/* rough spelling-based sibilant finder: one entry per sibilant found (check by ear) */
+const HARD_G=new Set("get gets getting forget forgets give gives giving given forgive gift gifts girl girls geese gear gears tiger tigers finger fingers anger hunger longer younger stronger begin begins beginning together target targets eager burger burgers hamburger singer hanger geyser gecko geckos girlfriend bagel".split(" "));
+function sibHits(tok){
+  let x=tok.toLowerCase().replace(/[^a-z]/g,""); const out=[];
+  if(!x) return out;
+  if(HARD_G.has(x)) x=x.replace(/g/g,"q");
+  if(!/^(veggie|suggest|exagger)/.test(x)) x=x.replace(/gg(?=[eiy])/g,"qq");
+  x=x.replace(/ng(?=ing)/g,"nq");
+  if(/^(island|isle|aisle|debris)/.test(x)) x=x.replace("s","");
+  const take=(re,cls)=>{x=x.replace(re,()=>{out.push(cls);return " ";});};
+  take(/chef|machine|chute|brochure|tache$|champagne|chalet|chandelier|chaperone/g,"sh");
+  if(/^schedul/.test(x)){out.push("sh","j");x=x.replace("schedul"," ");}
+  if(/^(head|tooth|ear|stomach|tummy|belly)?ach(e|es|ing|y)$/.test(x)) x=x.replace(/ch/g,"k");
+  x=x.replace(/chr|sch(?=oo)|echo|stomach|anchor|choir|chorus|orchid|chemi|mechan|techn|chaos|charact|archit|orchestra|zucch/g,m=>m.replace(/c?ch/,"k"));
+  x=x.replace(/stion/g,()=>{out.push("s","ch");return " ";});
+  take(/tch|ch/g,"ch");
+  take(/ture|tual|tural|tury|tue$|fortun|gratul/g,"ch");
+  take(/sh/g,"sh");
+  take(/ssion|ssure|tion|tial|tiou(?=s)|tient|cian|cial|ciou(?=s)|cient|ocean|sugar|^sure|ssue/g,"sh");
+  take(/sion|sure|sual/g,"sh");
+  if(/(bei|rou|mira|colla|gara|massa|camoufla|monta|barra)ge$/.test(x)){out.push("sh");x=x.replace(/ge$/," ");}
+  x=x.replace(/educa|gradua|vidual|cedure|soldier/g,m=>{out.push("j");return m.replace(/d[ui]/," ");});
+  take(/j|dg/g,"j");
+  take(/g(?=[eiy])/g,"j");
+  (x.match(/s+|z+|x|c(?=[eiy])/g)||[]).forEach(()=>out.push("s"));
+  return out;
+}
+
+/* ---------- render ---------- */
+const svg=(d,x)=>`<svg class="ic${x?" "+x:""}" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={check:svg('<path d="M3 8.5l3.2 3.2L13 4.8"/>'),x:svg('<path d="M4 4l8 8M12 4l-8 8"/>'),plus:svg('<path d="M8 3v10M3 8h10"/>'),
+  chev:svg('<path d="M4 6l4 4 4-4"/>',"chev"),copy:svg('<rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/>')};
+function render(){
+  const a=document.activeElement;
+  if(a && $app.contains(a) && (a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type==="text"))){S.pending=true;return;}
+  S.pending=false;
+  const keep={}; [".say",".ladder"].forEach(q=>{const el=$app.querySelector(q); if(el) keep[q]=el.scrollTop;});
+  $app.innerHTML = bar() + banner() + body() + cite() + kidView(cur()) + pairsView();
+  Object.keys(keep).forEach(q=>{const el=$app.querySelector(q); if(el) el.scrollTop=keep[q];});
+  const t=$app.querySelector('.tab[aria-selected="true"]');
+  if(t){const nav=t.parentElement; nav.scrollLeft=t.offsetLeft-(nav.clientWidth-t.clientWidth)/2;}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(S.kid||S.pg)){S.kid=false;S.pg=null;render();}});
+$app.addEventListener("focusout",()=>setTimeout(()=>{if(S.pending)render();},0));
+
+const wide=()=>!window.matchMedia||window.matchMedia("(min-width:900px)").matches;
+function isOpen(k,def){return S.open[k]===undefined?def:S.open[k];}
+$app.addEventListener("toggle",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k; if(k) S.open[k]=e.target.open;},true);
+function logo(){
+  return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+   <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--color-accent)"/>
+   <path d="M16 25V8M10 13l6-6 6 6" fill="none" stroke="var(--color-accent-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function bar(){
+  const ids=Object.keys(S.clients).sort((a,b)=>(S.clients[a].code||"").localeCompare(S.clients[b].code||""));
+  const c=cur();
+  const sel=ids.length?`<label class="vh" for="clientSel">Client</label>
+    <select id="clientSel" data-ch="client">${ids.map(i=>`<option value="${esc(i)}"${i===S.active?" selected":""}>${esc(S.clients[i].code)} (${esc(slab(S.clients[i].sound))})</option>`).join("")}</select>
+    <button class="btn" type="button" data-act="add">${IC.plus}Client</button>`:"";
+  return `<div class="bar"><div class="id"><div class="brand">${logo()}<h1>Ants in the Pants</h1></div><div class="clientbar">${sel}</div></div>${tabs(!c||S.adding||S.mode==="loading")}</div>`;
+}
+function banner(){
+  const c=cur();
+  if(S.mode==="demo") return `<div class="banner"><b>Preview mode.</b> Saving isn’t available in this view, so you’re looking at an example client. Open the artifact from claude.ai while signed in to keep your own clients.</div>`;
+  if(c&&c.example) return `<div class="banner"><b>Example client.</b> These sessions are made up and aren’t saved. <button class="btn sm" type="button" data-act="dropExample">Remove example</button></div>`;
+  return "";
+}
+function body(){
+  if(S.mode==="loading") return `<div class="skel" aria-busy="true" aria-label="Loading your clients"><i></i><i></i><i></i><i></i></div>`;
+  const c=cur();
+  if(!c || S.adding) return emptyState();
+  if(S.tab==="steps") return stepsTab(c);
+  if(S.tab==="bank") return bankTab(c);
+  if(S.tab==="progress") return progress(c);
+  if(S.tab==="home") return homeTab(c);
+  if(S.tab==="ready") return readyTab(c);
+  if(S.tab==="settings") return settingsTab(c);
+  return sessionTab(c);
+}
+function emptyState(){
+  const has=Object.keys(S.clients).length;
+  return `<main class="card empty">
+   ${has?`<h2>Add a client</h2>`:`<h2>No clients yet</h2><p>Each client gets the ten Bowen steps, a readiness check, a trial-by-trial session logger (correct, lateral, palatal or dental, with cue level), a word bank for /s/, /z/, sh, zh, ch and j, progress over time, and a home-practice sheet.</p>`}
+   <form class="addform" data-form="add">
+    <label class="f" for="newCode">Client code<input type="text" id="newCode" name="code" required maxlength="24" placeholder="e.g. JS-07" autocomplete="off"></label>
+    <label class="f" for="newSound">Target sound<select id="newSound" name="sound">${SOUNDS.map(s=>`<option value="${s}">${esc(slab(s))}</option>`).join("")}</select></label>
+    <label class="f" for="newStart">Start date<input type="date" id="newStart" name="start" value="${today()}"></label>
+    <button class="btn primary" type="submit">Add client</button>
+   </form>
+   <p class="hint">Use initials or a code, not full names. Records are private to your account.</p>
+   <div class="row">${has?`<button class="btn" type="button" data-act="cancelAdd">Cancel</button>`:`<button class="btn" type="button" data-act="example">Try it with an example client</button>`}</div>
+  </main>`;
+}
+function fmt(d){if(!d)return"";const x=new Date(d+"T00:00:00");return isNaN(x)?d:x.toLocaleDateString("en-AU",{day:"numeric",month:"short"});}
+function tabs(off){
+  const c=cur();
+  const done=c?stepsOf(c).filter(s=>(c.steps[s.n]||{}).status==="mastered").length:0;
+  const t=[["session","Session",c?`step ${viewStep()}`:""],["steps","All 10 steps",c?`${done} of 10`:""],["bank","Word bank",c?String(bankCount(bankSnd(c))):""],["progress","Progress",c?String(c.sessions.length):""],["home","Home sheet",""],["ready","Readiness",""],["settings","Client",""]];
+  return `<nav class="tabs" role="tablist" aria-label="Sections">${t.map(([k,l,ct])=>`<button class="tab" type="button" role="tab" aria-selected="${!off&&S.tab===k}" data-act="tab" data-tab="${k}" ${off?"disabled":""}>${l}${ct?`<span class="count">${esc(ct)}</span>`:""}</button>`).join("")}</nav>`;
+}
+function ladder(c){
+  const v=viewStep();
+  const r=c.ready||{}; const rc=READY.filter(x=>r[x.k]).length;
+  const items=stepsOf(c).map(s=>{
+    const st=c.steps[s.n]||{}; const done=st.status==="mastered"; const isCur=c.currentStep===s.n;
+    const n=c.sessions.filter(x=>x.step===s.n).length;
+    const meta=done?esc(fmt(st.date)):isCur?"current":n?n+" sess":"";
+    return `<li class="${v===s.n?"keep":""}"><button type="button" class="rung ${isCur?"cur":""} ${v===s.n?"view":""}" data-act="view" data-step="${s.n}" aria-current="${isCur?"step":"false"}"><span class="disc ${done?"done":isCur?"cur":""}">${done?IC.check:s.n}</span><span class="t">${esc(s.title)}</span><span class="d">${meta}</span></button></li>`;
+  }).join("");
+  return `<aside class="card ladder ${S.ladderOpen?"open":""}" aria-label="Steps">
+   <div class="ladhead"><h3>Steps</h3></div>
+   <ol><li><button type="button" class="rung" data-act="tab" data-tab="ready"><span class="disc">0</span><span class="t">Before you start</span><span class="d">${rc} of ${READY.length}</span></button></li>${items}</ol>
+   <p class="foot">Started ${esc(fmt(c.started))}, ${c.sessions.length} session${c.sessions.length===1?"":"s"}. Move on when the child is ready, not by the calendar.</p></aside>`;
+}
+function stepsTab(c){
+  const rows=stepsOf(c).map(s=>{
+    const st=c.steps[s.n]||{}; const done=st.status==="mastered"; const isCur=c.currentStep===s.n;
+    const ss=c.sessions.filter(x=>x.step===s.n); const last=ss.length?stats(ss[ss.length-1].trials):null;
+    return `<li class="ovrow ${isCur?"is-cur":""}">
+     <span class="disc ${done?"done":isCur?"cur":""}">${done?IC.check:s.n}</span>
+     <span class="o-step"><b>${esc(s.title)}</b><span>${esc(s.target)}</span></span>
+     <span class="o-open"><button class="btn sm" type="button" data-act="view" data-step="${s.n}">Open</button></span>
+     <span class="o-meta"><span>${done?`<span class="pill ok">Mastered</span>`:isCur?`<span class="pill cur">Current</span>`:ss.length?`<span class="pill">Started</span>`:`<span class="pill">Not yet</span>`}</span>
+      <span data-l="Mastered" class="${done?"":"nil"}">${done?esc(fmt(st.date)):"–"}</span><span class="o-n ${ss.length?"":"nil"}" data-l="Sessions">${ss.length||"–"}</span><span class="o-pct ${last&&last.ipct!=null?"":"nil"}" data-l="Last independent">${last&&last.ipct!=null?last.ipct+"%":"–"}</span></span>
+     <span class="o-note"><label class="vh" for="sn-${s.n}">Notes for step ${s.n}</label><input type="text" id="sn-${s.n}" name="note${s.n}" data-in="stepnote" data-step="${s.n}" value="${esc(st.notes||"")}" placeholder="Notes" autocomplete="off"></span></li>`;
+  }).join("");
+  const r=c.ready||{}; const rc=READY.filter(x=>r[x.k]).length;
+  return `<main class="stack"><div class="row between"><h2>All 10 steps</h2>
+   <button class="btn" type="button" data-act="tab" data-tab="ready">Before you start: ${rc} of ${READY.length} ticked</button></div>
+   <div class="ovhead" aria-hidden="true"><span></span><span>Step</span><span>Status</span><span>Mastered</span><span class="r">Sessions</span><span class="r">Last indep.</span><span>Notes</span><span></span></div>
+   <ol class="ov">${rows}</ol>
+   <p class="hint">Notes save as you type. Open takes you to that step’s guidance, word lists and logger.</p></main>`;
+}
+function stepHead(c,s){
+  const st=c.steps[s.n]||{}; const isCur=c.currentStep===s.n; const done=st.status==="mastered";
+  return `<div class="stephead"><span class="disc big ${done?"done":isCur?"cur":""}" aria-hidden="true">${s.n}</span>
+   <div><h2><span class="vh">Step ${s.n} of 10: </span>${esc(s.title)}</h2><div class="meta"><span class="target">${esc(s.target)}</span>${done?`<span class="pill ok">Mastered ${esc(fmt(st.date))}</span>`:isCur?`<span class="pill cur">Current step</span>`:""}</div></div>
+   <div class="row acts"><button class="btn sm ladtoggle" type="button" data-act="ladderToggle" aria-expanded="${!!S.ladderOpen}">${S.ladderOpen?"Hide steps":"All steps"}</button>${!isCur?`<button class="btn" type="button" data-act="setCur" data-step="${s.n}">Make current step</button>`:""}
+   ${done?`<button class="btn ghost" type="button" data-act="unmaster" data-step="${s.n}">Undo mastered</button>`:`<button class="btn" type="button" data-act="master" data-step="${s.n}">Mark mastered</button>`}</div></div>`;
+}
+function advice(c,s){
+  const out=[]; const p=prof(c);
+  if(s.n===1 && !(c.ready&&c.ready.td)) out.push(`<div class="callout c-sand"><p>/t/ and /d/ in natural speech isn’t ticked yet in <a href="#" data-act="tab" data-tab="ready">Before you start</a>.</p></div>`);
+  if(c.currentStep===s.n){
+    const r=readiness(c,s.n);
+    if(r.ready) out.push(`<div class="callout c-mint"><p>Last ${c.settings.n} session${c.settings.n>1?"s":""} at ${c.settings.thr}% or more independent (at least ${c.settings.min} trials). Ready to move on if it also looks effortless.</p><div><button class="btn" type="button" data-act="advance">Mark mastered and go to step ${Math.min(10,s.n+1)}</button></div></div>`);
+  }
+  return out.join("");
+}
+const KEYS={ok:"central airflow",L:"side leak",P:"mid-palate",D:"between the teeth",O:"other distortion"};
+function sessionTab(c){
+  const s=stepsOf(c)[viewStep()-1];
+  const isCur=c.currentStep===s.n;
+  const d=S.draft; const st=stats(d.trials);
+  let logger;
+  if(isCur){
+    logger=`<section class="card logger" aria-label="Log this session">
+     <div class="row between"><h3>Log today’s trials</h3><label class="inl" for="sDate">Date <input type="date" id="sDate" name="date" data-ch="date" value="${esc(d.date)}"></label></div>
+     ${doNow(c,s.n)}
+     <div class="scorepad">${Object.entries(RES).map(([k,v])=>`<button type="button" class="key k-${k}" data-act="trial" data-r="${k}"><b>${k==="ok"?IC.check:""}${v.l}</b><small>${KEYS[k]}</small></button>`).join("")}</div>
+     ${finBox(c,s.n)}
+     <div class="strip" aria-label="Last trials">${d.trials.length>10?`<span class="hint">+${d.trials.length-10} earlier</span>`:""}${d.trials.length?d.trials.slice(-10).map(t=>`<span class="dot d-${t.r}" title="${RES[t.r].l}, ${CUES[t.c].l}">${t.r==="ok"?IC.check:RES[t.r].s}<i>${CUES[t.c].s}</i></span>`).join(""):`<span class="hint">Tap a key for each production.</span>`}</div>
+     <div class="row between"><div class="stats">
+       <div class="stat"><b>${st.t}</b><span>trials</span></div>
+       <div class="stat"><b>${st.pct==null?"–":st.pct+"%"}</b><span>correct</span></div>
+       <div class="stat"><b>${st.ipct==null?"–":st.ipct+"%"}</b><span>independent (${st.it})</span></div>
+       <div class="stat"><b>${st.err.L}/${st.err.P}/${st.err.D}/${st.err.O}</b><span>L / P / D / O</span></div></div>
+       <button class="btn ghost" type="button" data-act="undo" ${d.trials.length?"":"disabled"}>Undo last</button></div>
+     <label class="f" for="sNotes">Notes<textarea id="sNotes" name="notes" data-in="notes" placeholder="What helped, cues used, what to try next">${esc(d.notes)}</textarea></label>
+     <div class="row between"><label class="inl" for="sHome"><input type="checkbox" id="sHome" name="home" data-ch="home" ${d.home?"checked":""}> Home practice set</label>
+      <div class="row"><button class="btn ghost" type="button" data-act="clearDraft" ${d.trials.length||d.notes?"":"disabled"}>Clear</button><button class="btn primary" type="button" data-act="saveSession" ${d.trials.length?"":"disabled"}>Save session</button></div></div>
+    </section>`;
+  } else {
+    logger=`<div class="callout c-sand"><p>You’re viewing step ${s.n}. Sessions are logged against the current step (step ${c.currentStep}).</p><div><button class="btn" type="button" data-act="view" data-step="${c.currentStep}">Go to step ${c.currentStep}</button></div></div>`;
+  }
+  return `<div class="work">${ladder(c)}
+   <main class="stack">${stepHead(c,s)}
+    <details class="callout c-sky" data-k="guide" ${isOpen("guide",false)?"open":""}><summary><span>${prof(c).adapted?"Adapted from Bowen’s /s/ steps":"Bowen’s guidance"}</span>${IC.chev}</summary><ul>${s.guide.map(g=>`<li>${esc(g)}</li>`).join("")}${prof(c).adapted&&s.n===1&&prof(c).tip?`<li class="muted">${esc(prof(c).tip)}</li>`:""}</ul></details>
+    ${advice(c,s)}${s.route?routeBox(c):""}${logger}</main>
+   ${stimuli(c,s,!isCur)}${stepHistory(c,s)}</div>`;
+}
+const EMO={"tea": "🍵", "eat": "🍽️", "tin": "🥫", "dig": "⛏️", "bead": "📿", "tick": "✔️", "oat": "🥣", "oats": "🥣", "hat": "🎩", "boot": "👢", "nut": "🥜", "cat": "🐱", "pot": "🍲", "kid": "🧒", "bird": "🐦", "road": "🛣️", "bed": "🛏️", "toad": "🐸", "word": "💬", "weed": "🌿", "kite": "🪁", "goat": "🐐", "coat": "🧥", "boat": "⛵", "bat": "🦇", "net": "🥅", "rabbit": "🐰", "robot": "🤖", "rocket": "🚀", "carrot": "🥕", "parrot": "🦜", "elephant": "🐘", "ant": "🐜", "tent": "⛺", "plant": "🪴", "ticket": "🎟️", "bucket": "🪣", "helmet": "⛑️", "trumpet": "🎺", "magnet": "🧲", "peanut": "🥜", "doughnut": "🍩", "planet": "🪐", "wombat": "🦫", "cow": "🐄", "boy": "👦", "man": "👨", "meat": "🥩", "inch": "📏", "pinch": "🤏", "lunch": "🥪", "bench": "🪑", "bunch": "🍇", "munch": "😋", "punch": "👊", "crunch": "🥨", "rich": "💰", "beach": "🏖️", "peach": "🍑", "pitch": "⚾", "ouch": "🤕", "catch": "🫴", "watch": "⌚", "couch": "🛋️", "torch": "🔦", "hatch": "🐣", "patch": "🩹", "witch": "🧙", "branch": "🌿", "ranch": "🐄", "wrench": "🔧", "church": "⛪", "cheese": "🧀", "chip": "🍟", "chips": "🍟", "chair": "🪑", "chicken": "🐔", "chick": "🐥", "cherry": "🍒", "chocolate": "🍫", "children": "🧒", "chimney": "🏠", "cheetah": "🐆", "teacher": "🧑‍🏫", "kitchen": "🍳", "picture": "🖼️", "sandwich": "🥪", "spinach": "🥬", "chalk": "🖍️", "cheek": "😊", "chin": "🧔", "chop": "🔪", "chain": "⛓️", "child": "🧒", "chook": "🐔", "butcher": "🔪", "ketchup": "🍅", "match": "🔥", "leech": "🐛", "stopwatch": "⏱️", "fish": "🐟", "dish": "🍽️", "wish": "🌠", "brush": "🪥", "toothbrush": "🪥", "hairbrush": "🪮", "bush": "🌳", "cash": "💵", "crash": "💥", "flash": "📸", "ship": "🚢", "shop": "🏪", "shoe": "👟", "sheep": "🐑", "shell": "🐚", "shark": "🦈", "shirt": "👕", "t-shirt": "👕", "shorts": "🩳", "shed": "🛖", "shower": "🚿", "shovel": "🪏", "sugar": "🍬", "shadow": "👤", "mushroom": "🍄", "milkshake": "🥤", "jellyfish": "🪼", "starfish": "⭐", "goldfish": "🐠", "ocean": "🌊", "wash": "🧼", "push": "👐", "rubbish": "🗑️", "radish": "🥕", "shrimp": "🦐", "sheet": "🛏️", "shampoo": "🧴", "bridge": "🌉", "fridge": "🧊", "orange": "🍊", "badge": "📛", "page": "📄", "hedge": "🌳", "jam": "🍓", "jar": "🫙", "jet": "✈️", "jug": "🫗", "jelly": "🍮", "jacket": "🧥", "jungle": "🌴", "juice": "🧃", "giraffe": "🦒", "judge": "👩‍⚖️", "magic": "🪄", "pigeon": "🐦", "engine": "🚂", "cabbage": "🥬", "bandage": "🩹", "sausage": "🌭", "jump": "🤸", "joey": "🦘", "jellybean": "🍬", "village": "🏘️", "cottage": "🏡", "luggage": "🧳", "package": "📦", "porridge": "🥣", "gem": "💎", "gym": "🏋️", "sun": "☀️", "sock": "🧦", "soap": "🧼", "seal": "🦭", "six": "6️⃣", "saw": "🪚", "sea": "🌊", "sand": "🏖️", "soup": "🍲", "seven": "7️⃣", "salad": "🥗", "sofa": "🛋️", "sail": "⛵", "salt": "🧂", "sink": "🚰", "seed": "🌱", "seat": "💺", "bus": "🚌", "mouse": "🐭", "horse": "🐴", "house": "🏠", "goose": "🪿", "rice": "🍚", "ice": "🧊", "dice": "🎲", "dress": "👗", "kiss": "💋", "nurse": "🧑‍⚕️", "purse": "👛", "glass": "🥛", "grass": "🌱", "face": "🙂", "star": "⭐", "stop": "🛑", "stool": "🪑", "spoon": "🥄", "spider": "🕷️", "snail": "🐌", "snake": "🐍", "snow": "❄️", "snowman": "⛄", "sleep": "😴", "slide": "🛝", "swim": "🏊", "swan": "🦢", "sky": "🌤️", "skate": "⛸️", "school": "🏫", "scooter": "🛴", "smile": "😊", "skeleton": "💀", "taxi": "🚕", "pencil": "✏️", "bicycle": "🚲", "dinosaur": "🦕", "basket": "🧺", "toaster": "🍞", "pasta": "🍝", "insect": "🐞", "hospital": "🏥", "ice cream": "🍦", "box": "📦", "fox": "🦊", "desk": "🪑", "mask": "🎭", "nest": "🪺", "toast": "🍞", "ghost": "👻", "lettuce": "🥬", "octopus": "🐙", "platypus": "🦆", "cactus": "🌵", "tennis": "🎾", "necklace": "📿", "bus stop": "🚏", "castle": "🏰", "possum": "🐾", "zoo": "🦁", "zebra": "🦓", "zip": "🤐", "zero": "0️⃣", "zombie": "🧟", "bee": "🐝", "pea": "🫛", "key": "🔑", "knee": "🦵", "tree": "🌳", "nose": "👃", "rose": "🌹", "toe": "🦶", "eye": "👀", "car": "🚗", "dog": "🐶", "bag": "👜", "pig": "🐷", "egg": "🥚", "frog": "🐸", "leg": "🦵", "ball": "⚽", "bell": "🔔", "wheel": "🛞", "lizard": "🦎", "wizard": "🧙", "puzzle": "🧩", "music": "🎵", "freezer": "🧊", "bean": "🫘", "phone": "📱", "drum": "🥁", "glove": "🧤", "flower": "🌼", "banana": "🍌", "koala": "🐨", "monkey": "🐒", "tiger": "🐯", "window": "🪟", "pillow": "🛏️", "rainbow": "🌈", "tomato": "🍅", "potato": "🥔", "treasure": "💎", "television": "📺", "measure": "📏", "garage": "🚗", "vision": "👓", "tape measure": "📏"};
+function picFor(item){
+  if(!item) return "";
+  const base=String(item).toLowerCase().split(",")[0].replace(/-(s|z|sh|zh)+$/,"").replace(/[^a-z' -]/g,"").trim();
+  if(EMO[base]) return EMO[base];
+  const ws=base.split(/\s+/);
+  for(let k=ws.length-1;k>=0;k--){
+    for(let n=Math.min(2,ws.length-k);n>=1;n--){const w=ws.slice(k,k+n).join(" ");
+      const tries=[w,w.replace(/'s$/,""),w.replace(/es$/,""),w.replace(/s$/,""),w.split("-")[0]];
+      for(const t of tries) if(t&&EMO[t]) return EMO[t];}
+  }
+  return "";
+}
+function saveDraftAs(c,step){
+  const d=S.draft; if(!d.trials.length) return false;
+  const sess={id:uid(),date:d.date||today(),step:step,trials:d.trials.map(t=>({r:t.r,c:t.c,l:t.l,w:t.w})),stimuli:d.stimuli.slice(),notes:d.notes||"",home:!!d.home};
+  c.sessions.push(sess); c.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  S.draft={date:today(),cue:"i",trials:[],stimuli:[],notes:"",home:true,phrase:""}; keepDraft(); return true;
+}
+function finishStep(c){
+  const n=c.currentStep; const saved=saveDraftAs(c,n);
+  c.steps[n]=Object.assign(c.steps[n]||{},{status:"mastered",date:today()});
+  if(n<10) c.currentStep=n+1;
+  S.kid=false; S.view=null; S.clients[c.id]=c; save(c); render(); window.scrollTo({top:0});
+  toast(n<10?`Step ${n} done${saved?", session saved":""}. Now on step ${n+1}.`:`All 10 steps done${saved?", session saved":""}.`);
+}
+function finBox(c,n){
+  const L=levelsFor(c,n); if(!L.length||n>=10) return ""; const st=lvState(c,n); if(!st.done) return "";
+  return `<div class="callout c-mint"><p><b>All ${L.length} levels done.</b> Save the session, then move on.</p><div><button class="btn primary" type="button" data-act="advance">Go to step ${n+1}</button></div></div>`;
+}
+function doNow(c,n){
+  const L=levelsFor(c,n); const d=S.draft;
+  if(!L.length) return `<div class="row"><span class="lab" id="cueLab">Cue level</span><div class="seg" role="group" aria-labelledby="cueLab">${Object.entries(CUES).map(([k,v])=>`<button type="button" data-act="cue" data-cue="${k}" aria-pressed="${d.cue===k}">${v.l}</button>`).join("")}</div></div>`;
+  const st=lvState(c,n); const lv=L[st.i]; const up=c.settings.up||5, down=c.settings.down||2;
+  const item=lvItem(lv); const p=(S.pos[lv.id]||0)%lv.items.length;
+  const show=[]; for(let k=0;k<Math.min(6,lv.items.length);k++) show.push((p+k)%lv.items.length);
+  const say=esc(item);
+  const how=lv.cue==="m"?"You say it, they copy":"They say it alone";
+  const next=st.i<L.length-1?`${up-st.run} more correct in a row moves to level ${st.i+2}.`:`Last level. ${up-st.run} more correct in a row finishes this step.`;
+  return `<div class="pathhead"><h3>Level ${st.i+1} of ${L.length}</h3><span class="hint">Easiest first. Tap a level to jump.</span></div>
+   <ol class="path" style="--n:${L.length}" aria-label="Levels in this step">${L.map((l,k)=>`<li><button type="button" class="pstep ${k<st.i?"done":""}" data-act="lvPick" data-i="${k}" aria-current="${k===st.i?"step":"false"}"><span class="pn">${k<st.i?IC.check:k+1}</span><span class="pt"><b>${esc(l.grp)}</b><span>${l.cue==="m"?"Copy me":"On their own"}</span></span></button></li>`).join("")}</ol>
+   <div class="donow" aria-live="polite"><div class="tagline"><span class="tag">${how}</span><button class="btn sm" type="button" data-act="pgOpen" style="margin-left:auto">Pairs game</button><button class="btn sm" type="button" data-act="kidOpen">Show child</button></div>
+    <div class="nowrow"><span class="pic" aria-hidden="true">${picFor(item)}</span><p class="saynow">${say}</p></div>
+    <div class="chips">${show.map(k=>`<button type="button" class="chip" data-act="itemPick" data-i="${k}" aria-pressed="${k===p}">${esc(lv.items[k])}</button>`).join("")}</div>
+    <div class="run"><span>This level</span>${Array.from({length:up},(_,k)=>`<i class="${k<st.run?"on":""}"></i>`).join("")}<span>${next}${st.miss?` ${st.miss} miss${st.miss>1?"es":""} in a row; ${down} drops back.`:""}</span></div></div>`;
+}
+
+/* ---------- minimal pairs game ---------- */
+const PAIR_PIC={mash:"🥔",cheap:"🏷️",shin:"🦵",share:"🤝",chore:"🧹",shore:"🏖️",ditch:"🕳️",sip:"🥤",she:"👧",shock:"⚡",sew:"🪡",show:"🎭",talk:"🗣️",top:"🔝",hat:"🎩",hatch:"🐣",cat:"🐱",catch:"🫴",chick:"🐥",tick:"✔️",tin:"🥫",chin:"🧔",seat:"💺",sheet:"🛏️",sock:"🧦",bus:"🚌",bush:"🌳",sea:"🌊",ship:"🚢",cash:"💵",chip:"🍟",chop:"🔪",shop:"🏪",sheep:"🐑",chair:"🪑",watch:"⌚",wash:"🧼",match:"🔥",witch:"🧙",wish:"🌠",dish:"🍽️",chalk:"🖍️"};
+const PAIRS={
+ "ch / sh":[["catch","cash"],["chip","ship"],["chop","shop"],["cheap","sheep"],["chin","shin"],["chair","share"],["chore","shore"],["watch","wash"],["match","mash"],["witch","wish"],["ditch","dish"]],
+ "t / ch":[["tin","chin"],["tick","chick"],["talk","chalk"],["top","chop"],["cat","catch"],["hat","hatch"]],
+ "s / sh":[["sip","ship"],["sea","she"],["seat","sheet"],["sock","shock"],["bus","bush"],["sew","show"]]
+};
+const ppic=w=>PAIR_PIC[w]||picFor(w);
+function pgDefault(c){return ["/s/","/z/"].includes(c&&c.sound)?"s / sh":"ch / sh";}
+function pgNew(set,mode){
+  const list=PAIRS[set].slice().sort(()=>Math.random()-.5);
+  const rounds=[]; for(let k=0;k<10;k++){const p=list[k%list.length]; const t=Math.random()<.5?0:1; rounds.push({a:p[0],b:p[1],t:p[t],flip:Math.random()<.5});}
+  return {set,mode,i:0,rounds,res:[],fb:null,done:false};
+}
+function pgSay(w){
+  try{const u=new SpeechSynthesisUtterance(w); const v=speechSynthesis.getVoices().find(x=>/en[-_]AU/i.test(x.lang)); if(v) u.voice=v; u.lang="en-AU"; u.rate=.85; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){toast("Speech isn’t available here. Say the word yourself.");}
+}
+function pairsView(){
+  const g=S.pg; if(!g) return "";
+  const star=on=>`<svg class="star ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`;
+  const right=g.res.filter(r=>r.ok).length;
+  const top=`<div class="row between"><div class="row"><div class="seg" role="group" aria-label="Sounds">${Object.keys(PAIRS).map(k=>`<button type="button" data-act="pgSet" data-s="${k}" aria-pressed="${k===g.set}">${k}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Who says it"><button type="button" data-act="pgMode" data-m="say" aria-pressed="${g.mode==="say"}">Child says it</button><button type="button" data-act="pgMode" data-m="listen" aria-pressed="${g.mode==="listen"}">Child listens</button></div></div>
+    <button class="btn" type="button" data-act="pgClose">${IC.x}Close</button></div>`;
+  if(g.done){
+    return `<div class="kid pg" role="dialog" aria-modal="true" aria-label="Minimal pairs">${top}
+     <div class="kidcard" style="cursor:default"><span class="word">${right} of ${g.res.length}</span><p class="kidmsg">${right===g.res.length?"Every one!":right>=7?"Great listening!":"Good try!"}</p></div>
+     <div class="row" style="justify-content:center">${g.mode==="say"?`<button class="btn" type="button" data-act="pgLog">Add to today’s trials</button>`:""}<button class="btn primary" type="button" data-act="pgAgain">Play again</button></div></div>`;
+  }
+  const r=g.rounds[g.i]; const cards=r.flip?[r.b,r.a]:[r.a,r.b];
+  const prompt=g.mode==="say"?`Say the one with the star`:`Listen, then tap the picture`;
+  const card=w=>{const fb=g.fb&&g.fb.w===w?(g.fb.ok?"yes":"no"):""; const tgt=g.mode==="say"&&w===r.t;
+    return `<button type="button" class="pgcard ${fb} ${tgt?"tgt":""}" data-act="pgPick" data-w="${esc(w)}">${tgt?`<span class="pgstar">${star(true)}</span>`:""}<span class="big" aria-hidden="true">${ppic(w)}</span><span class="word">${esc(w)}</span></button>`;};
+  const fbmsg=g.fb?(g.fb.ok?`Yes, ${esc(g.fb.w)}!`:g.mode==="say"?`That sounded like ${esc(g.fb.w)}`:`That one was ${esc(r.t)}`):"&nbsp;";
+  return `<div class="kid pg" role="dialog" aria-modal="true" aria-label="Minimal pairs">${top}
+   <div class="pgmid"><p class="kidmsg">${prompt}${g.mode==="listen"?` <button class="btn" type="button" data-act="pgSay">🔊 Hear it</button>`:""}</p>
+    <div class="pgpair">${cards.map(card).join("")}</div><p class="kidmsg pgfb" aria-live="polite">${fbmsg}</p></div>
+   <div class="kidprog"><div class="stars">${g.rounds.map((_,k)=>star(k<g.res.length&&g.res[k].ok)).join("")}</div><p class="hint">${g.mode==="say"?"You tap the picture you heard.":"Child taps the picture."} ${g.res.length} of ${g.rounds.length}</p></div></div>`;
+}
+function kidView(c){
+  if(!S.kid||!c||c.currentStep!==viewStep()) return "";
+  const L=levelsFor(c,c.currentStep); if(!L.length) return "";
+  const st=lvState(c,c.currentStep), lv=L[st.i]; const item=lvItem(lv); const pic=picFor(item); const up=c.settings.up||5;
+  const star=on=>`<svg class="star ${on?"on":""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`;
+  const left=up-st.run;
+  const prog=st.done?`<p class="kidmsg">All done!</p>`:`<div class="stars">${Array.from({length:up},(_,k)=>star(k<st.run)).join("")}</div><p class="kidmsg">${left} more to go</p>`;
+  const levels=`<div class="kidlv" aria-label="Level ${st.i+1} of ${L.length}">${L.map((_,k)=>`<i class="${k<st.i||st.done?"done":k===st.i?"now":""}"></i>`).join("")}</div>`;
+  return `<div class="kid" role="dialog" aria-modal="true" aria-label="Picture for the child">
+   <div class="row between"><span class="hint">Level ${st.i+1} of ${L.length}: ${esc(lv.short)}</span><button class="btn" type="button" data-act="kidClose">${IC.x}Close</button></div>
+   <button type="button" class="kidcard" data-act="kidNext" aria-label="Next word">${pic?`<span class="big" aria-hidden="true">${pic}</span>`:""}<span class="word">${esc(item)}</span></button>
+   <div class="kidprog" aria-live="polite">${prog}${levels}</div>
+   <div class="scorepad">${Object.entries(RES).map(([k,v])=>`<button type="button" class="key k-${k}" data-act="trial" data-r="${k}"><b>${k==="ok"?IC.check:""}${v.l}</b></button>`).join("")}</div></div>`;
+}
+function routeBox(c){
+  const o=prof(c).route||[];
+  return `<div class="row"><span class="lab" id="routeLab">Route</span><div class="seg" role="group" aria-labelledby="routeLab">${o.map(([k,l])=>`<button type="button" data-act="route" data-route="${k}" aria-pressed="${c.route===k}">${esc(l)}</button>`).join("")}</div></div>`;
+}
+function wchip(w,readonly,used){
+  return readonly?`<span class="chip">${esc(w)}</span>`:`<button type="button" class="chip" data-act="stim" data-w="${esc(w)}" aria-pressed="${used.has(w)}">${esc(w)}</button>`;
+}
+function listBody(id,readonly,used,q){
+  return bankItems(id).map(([l,ws])=>{
+    if(q) ws=ws.filter(w=>w.toLowerCase().includes(q));
+    if(!ws.length) return "";
+    return (l?`<p class="sub">${esc(l)}</p>`:"")+`<div class="chips">${ws.map(w=>wchip(w,readonly,used)).join("")}</div>`;
+  }).join("");
+}
+function picksHTML(hint){
+  const st=S.draft?S.draft.stimuli:[];
+  if(!st.length) return hint?`<div class="picks muted">Tap any word to add it to today’s session. Picked words are saved with the session and go on the home sheet.</div>`:"";
+  return `<div class="picks"><div class="row between"><span class="lab">Today’s picks <span class="count">${st.length}</span></span><button class="btn ghost sm" type="button" data-act="clearPicks">Clear</button></div><div class="chips">${st.map(w=>`<button type="button" class="chip" data-act="stim" data-w="${esc(w)}" aria-pressed="true" aria-label="Remove ${esc(w)}">${esc(w)}${IC.x}</button>`).join("")}</div></div>`;
+}
+function stimuli(c,s,readonly){
+  const p=prof(c); const ids=stepListIds(c,s.n);
+  const used=new Set(S.draft?S.draft.stimuli:[]);
+  const blocks=ids.map((id,i)=>`<details class="wl g-${bankGroup(p,id)}" data-k="${id}" ${isOpen(id,i===0)?"open":""}><summary><span>${esc(BANK[id][1])}</span><span class="sumr"><span class="count">${bankFlat(id).length}</span>${IC.chev}</span></summary>${listBody(id,readonly,used)}</details>`).join("");
+  const custom=(c.custom&&c.custom[s.n])||[];
+  const own=`<details class="wl" data-k="own" ${isOpen("own",!ids.length||custom.length>0)?"open":""}><summary><span>Your words</span><span class="sumr"><span class="count">${custom.length}</span>${IC.chev}</span></summary><div class="chips">${custom.map(w=>readonly?wchip(w,true,used):`<span class="row" style="gap:0">${wchip(w,false,used)}<button class="btn ghost sm" type="button" data-act="delWord" data-w="${esc(w)}" aria-label="Delete ${esc(w)}">${IC.x}</button></span>`).join("")}</div>
+    <form data-form="word" class="wordform" style="margin-top:var(--space-xs)"><label class="vh" for="newWord">Add a word</label><input type="text" id="newWord" name="word" placeholder="Add a word or phrase" autocomplete="off"><button class="btn" type="submit">Add</button></form></details>`;
+  const checker=s.phrases&&!readonly?phraseChecker(c):"";
+  return `<aside class="say stack" aria-label="Words for this step"><div class="row between"><h3>Words for this step</h3><button class="btn sm" type="button" data-act="tab" data-tab="bank">Open word bank</button></div>
+   ${readonly?"":`<div id="picks">${picksHTML(false)}</div>`}${blocks}${own}${checker}</aside>`;
+}
+function phraseChecker(c){
+  const p=S.draft.phrase||"";
+  return `<div class="callout c-sky"><p class="lab">Phrase checker</p>
+   <form data-form="phrase" class="wordform"><label class="vh" for="phr">Phrase</label><input type="text" id="phr" name="phrase" value="${esc(p)}" placeholder="e.g. ${esc(prof(c).ph)}" autocomplete="off"><button class="btn" type="submit">Check</button></form>
+   <div id="phrOut">${phraseOut(p)}</div></div>`;
+}
+function phraseOut(p){
+  if(!p.trim()) return `<p class="hint">Flags every word that may contain a sibilant (s, z, sh, zh, ch, j). It goes by spelling, so check by ear. Only the target word should be flagged.</p>`;
+  const LAB={s:"s/z",sh:"sh/zh",ch:"ch",j:"j"};
+  const toks=p.split(/(\s+)/).map(tok=>({tok,h:/^\s*$/.test(tok)?[]:sibHits(tok)}));
+  const n=toks.reduce((a,t)=>a+t.h.length,0);
+  const html=toks.map(t=>t.h.length?`<mark class="${n===1?"tgt":"flag"}">${esc(t.tok)}<sup>${[...new Set(t.h)].map(k=>LAB[k]).join("+")}</sup></mark>`:esc(t.tok)).join("");
+  const msg=n===0?"No sibilants found. Add the target word.":n===1?"One sibilant. Good, as long as it’s the target.":`${n} sibilants found. Keep only the target. Bowen’s rule is no other /s/ or /z/ words; if sh, ch and j are lateral too, keep those out as well.`;
+  return `<p style="font-size:var(--text-lg);font-weight:600">${html}</p><p class="hint">${msg}</p>`;
+}
+
+/* word bank */
+function bankSnd(c){c=c||cur();return PROFILES[S.bankSound]?S.bankSound:(c&&PROFILES[c.sound]?c.sound:"/s/");}
+function bankGridHTML(snd){
+  const p=PROFILES[snd]; const q=(S.bankQ||"").trim().toLowerCase(); const f=S.bankFilter||"all";
+  const used=new Set(S.draft?S.draft.stimuli:[]);
+  const cards=p.bank.filter(id=>f==="all"||bankGroup(p,id)===f).map(id=>{
+    const body=listBody(id,false,used,q); if(!body) return "";
+    const n=bankFlat(id).filter(w=>!q||w.toLowerCase().includes(q)).length;
+    return `<section class="bcard g-${bankGroup(p,id)}"><h3><span>${p.br.includes(id)?"Bridge: ":""}${esc(BANK[id][1])}</span><span class="sumr"><span class="count">${n}</span><button class="btn ghost sm" type="button" data-act="copyList" data-id="${id}" aria-label="Copy this list">${IC.copy}</button></span></h3>${body}</section>`;
+  }).join("");
+  return cards||`<p class="hint">No words match. Try a different search or filter.</p>`;
+}
+function bankTab(c){
+  const snd=bankSnd(c); const p=PROFILES[snd];
+  const groups=GROUPS.filter(([g])=>g==="all"||p.bank.some(id=>bankGroup(p,id)===g));
+  return `<main class="stack">
+   <div class="bankhead"><div class="row"><h2>Word bank</h2><span class="hint">${bankCount(snd)} items for ${esc(slab(snd))}${snd!==c.sound?`, while ${esc(c.code)} is on ${esc(slab(c.sound))}`:""}</span></div>
+    <div class="q"><label class="vh" for="bankQ">Search the word bank</label><input type="text" id="bankQ" name="q" data-in="bankq" value="${esc(S.bankQ||"")}" placeholder="Search words" autocomplete="off"></div></div>
+   <div class="row"><span class="lab" id="sndLab">Sound</span><div class="seg" role="group" aria-labelledby="sndLab">${SOUNDS.map(k=>`<button type="button" data-act="bankSound" data-s="${k}" aria-pressed="${k===snd}">${esc(slab(k))}</button>`).join("")}</div></div>
+   <div class="row"><span class="lab" id="showLab">Show</span><div class="seg" role="group" aria-labelledby="showLab">${groups.map(([g,l])=>`<button type="button" data-act="bankFilter" data-g="${g}" aria-pressed="${(S.bankFilter||"all")===g}">${l}</button>`).join("")}</div></div>
+   <div id="picks" data-hint="1">${picksHTML(true)}</div>
+   <div id="bankGrid" class="bankgrid">${bankGridHTML(snd)}</div>
+   <p class="hint">Main lists hold one sibilant per word or phrase. Two-sibilant words and loaded sentences are under Harder. Bridge lists are the stepping-stone sound for this target.</p></main>`;
+}
+
+function stepHistory(c,s){
+  const ss=c.sessions.filter(x=>x.step===s.n);
+  if(!ss.length) return "";
+  return `<section class="stack hist"><h3>Sessions at this step</h3>${sessTable(c,ss.slice().reverse())}</section>`;
+}
+function sessTable(c,ss){
+  return `<div class="tblwrap"><table><thead><tr><th>Date</th><th class="num">Step</th><th class="num">Trials</th><th class="num">Correct</th><th class="num">Independent</th><th>L/P/D/O</th><th>Notes</th><th><span class="vh">Actions</span></th></tr></thead><tbody>
+  ${ss.map(x=>{const st=stats(x.trials);return `<tr><td style="white-space:nowrap">${esc(fmt(x.date))}</td><td class="num">${x.step}</td><td class="num">${st.t}</td><td class="num">${st.pct==null?"–":st.pct+"%"}</td><td class="num" style="white-space:nowrap">${st.ipct==null?"–":st.ipct+"% <span class='muted'>of "+st.it+"</span>"}</td><td>${st.err.L}/${st.err.P}/${st.err.D}/${st.err.O}</td><td style="min-width:12rem">${esc(x.notes)}${x.stimuli&&x.stimuli.length?`<div class="muted">${esc(x.stimuli.join(", "))}</div>`:""}</td><td><button class="btn ghost sm" type="button" data-act="delSess" data-id="${esc(x.id)}">${S.confirmDel===x.id?"Confirm delete":"Delete"}</button></td></tr>`;}).join("")}
+  </tbody></table></div>`;
+}
+
+/* progress */
+function progress(c){
+  const ss=c.sessions;
+  if(!ss.length) return `<main class="card empty"><h2>Progress</h2><p>No sessions yet. Log one on the Session tab and the chart will start here.</p><div><button class="btn" type="button" data-act="tab" data-tab="session">Go to Session</button></div></main>`;
+  return `<main class="stack"><div class="row between"><h2>Progress</h2><button class="btn" type="button" data-act="csv">Export sessions (.csv)</button></div>
+   <div class="two wide"><section class="card stack"><div class="legend"><span style="--c:var(--color-accent-2)">Independent accuracy</span><span style="--c:var(--color-muted)">All trials</span><span style="--c:var(--color-mint-deep)">Your criterion (${c.settings.thr}%)</span></div>
+   <div class="chart">${chart(c)}</div></section>${errBars(c)}</div>
+   <h3>All sessions</h3>${sessTable(c,ss.slice().reverse())}</main>`;
+}
+function chart(c){
+  const ss=c.sessions, W=640,H=240,L=40,R=12,T=14,B=46;
+  const n=ss.length, iw=W-L-R, ih=H-T-B;
+  const x=i=>L+(n===1?iw/2:i*iw/(n-1)), y=v=>T+ih-(v/100)*ih;
+  let g="";
+  [0,25,50,75,100].forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--color-rule)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--color-muted)">${v}</text>`;});
+  // step bands
+  let prev=null;
+  ss.forEach((s,i)=>{ if(s.step!==prev){ if(i>0) g+=`<line x1="${(x(i)+x(i-1))/2}" x2="${(x(i)+x(i-1))/2}" y1="${T}" y2="${T+ih}" stroke="var(--color-rule)" stroke-dasharray="3 3"/>`; g+=`<text x="${x(i)}" y="${H-10}" text-anchor="${i===0&&n>1?"start":"middle"}" font-size="12" fill="var(--color-ink)" font-weight="700">Step ${s.step}</text>`; prev=s.step; }
+    g+=`<text x="${x(i)}" y="${T+ih+16}" text-anchor="middle" font-size="11" fill="var(--color-muted)">${esc(fmt(s.date))}</text>`; });
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(c.settings.thr)}" y2="${y(c.settings.thr)}" stroke="var(--color-mint-deep)" stroke-dasharray="6 4" stroke-width="1.5"/>`;
+  const all=ss.map((s,i)=>{const st=stats(s.trials);return st.pct==null?null:[x(i),y(st.pct),st.pct];});
+  const ind=ss.map((s,i)=>{const st=stats(s.trials);return st.ipct==null?null:[x(i),y(st.ipct),st.ipct,st.it];});
+  const path=pts=>{let d="",pen=false;pts.forEach(p=>{if(!p){pen=false;return;}d+=(pen?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)+" ";pen=true;});return d;};
+  g+=`<path d="${path(all)}" fill="none" stroke="var(--color-muted)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+  all.forEach(p=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--color-card)" stroke="var(--color-muted)" stroke-width="1.5"><title>All trials: ${p[2]}%</title></circle>`;});
+  g+=`<path d="${path(ind)}" fill="none" stroke="var(--color-accent-2)" stroke-width="2.5"/>`;
+  ind.forEach((p,i)=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===ind.length-1?6:4.5}" fill="var(--color-accent-2)" stroke="var(--color-card)" stroke-width="2"><title>Independent: ${p[2]}% of ${p[3]}</title></circle>`;});
+  return `<div class="tblwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy per session" style="min-width:420px">${g}</svg></div>`;
+}
+
+function errBars(c){
+  const tot={L:0,P:0,D:0,O:0}; let all=0;
+  c.sessions.slice(-5).forEach(s=>{const st=stats(s.trials);Object.keys(tot).forEach(k=>tot[k]+=st.err[k]);all+=st.t-st.ok;});
+  if(!all) return `<section class="callout c-mint"><p class="lab">Error types, last 5 sessions</p><p>No errors logged.</p></section>`;
+  const col={L:"var(--color-sand)",P:"var(--color-coral)",D:"var(--color-sky)",O:"var(--color-muted)"};
+  return `<section class="callout"><p class="lab">Error types, last 5 sessions</p><p class="hint">${all} error${all===1?"":"s"} in total</p>
+  <div class="errbar">${Object.keys(tot).filter(k=>tot[k]).map(k=>`<div style="width:${tot[k]/all*100}%;background:${col[k]}" title="${RES[k].l} ${tot[k]}"></div>`).join("")}</div>
+  <div class="legend">${Object.keys(tot).map(k=>`<span style="--c:${col[k]}">${RES[k].l} <b class="num">${tot[k]}</b></span>`).join("")}</div></section>`;
+}
+
+/* home sheet */
+function homeWords(c){
+  const n=c.currentStep;
+  const last=c.sessions.filter(x=>x.step===n).slice(-1)[0];
+  const used=(S.draft&&S.draft.stimuli.length?S.draft.stimuli:(last&&last.stimuli)||[]);
+  if(used.length) return used.slice(0,12);
+  const L=levelsFor(c,n); const st=L.length?lvState(c,n):null;
+  const own=(c.custom&&c.custom[n])||[];
+  const pool=L.length?L[st.i].items:(stepListIds(c,n).length?bankFlat(stepListIds(c,n)[0]):[]);
+  return own.concat(pool.filter(w=>!own.includes(w))).slice(0,12);
+}
+function homeTip(c){
+  const p=prof(c), n=c.currentStep;
+  if(c.sound==="ch"&&n<=5) return "Start with words like lunch and bench. The n sound helps the ch come out the middle.";
+  if(c.sound==="dg"&&n<=5) return "Start with words like orange and hinge. The n sound helps the j come out the middle.";
+  if(n<=3) return `Keep it short and crisp. It’s about the sound, not the word yet.`;
+  if(n===6) return "Hold the sound long and smooth, like a slow puff of air.";
+  return "Say it slowly first, then at normal speed.";
+}
+const HS_CSS=`.hs{--ink:#1b1d2b;--muted:#5d6178;--rule:#d9dbe6;--pear:#fbf3c4;--sky:#e3eefb;--mint:#dff4e8;--sand:#fbeedd;--accent:#f2cc2e;font-family:Quicksand,"Atkinson Hyperlegible",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.45;font-size:14px}
+.hs *{box-sizing:border-box}.hs h1,.hs h2,.hs h3,.hs p{margin:0}
+.hs .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid var(--accent);padding-bottom:8px;margin-bottom:14px}
+.hs .brand{font-size:12px;font-weight:700;color:var(--muted)}.hs h1{font-size:26px;letter-spacing:-.02em}.hs .who{text-align:right;font-size:13px;color:var(--muted)}.hs .who b{display:block;font-size:16px;color:var(--ink)}
+.hs .three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.hs .box{border-radius:14px;padding:10px 12px}.hs .box h3{font-size:14px;margin-bottom:4px}.hs .box ul{margin:0;padding-left:16px}.hs .box li{margin:2px 0}
+.hs .pear{background:var(--pear)}.hs .sky{background:var(--sky)}.hs .mint{background:var(--mint)}.hs .sand{background:var(--sand)}
+.hs h2{font-size:16px;margin:0 0 8px}
+.hs .words{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.hs .w{border:2px solid var(--rule);border-radius:12px;padding:8px;text-align:center;display:grid;gap:4px;justify-items:center;break-inside:avoid}
+.hs .w .e{font-size:30px;line-height:1;min-height:30px}.hs .w b{font-size:16px}
+.hs .ticks{display:flex;gap:5px}.hs .ticks i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
+.hs .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.hs .day{border:2px solid var(--rule);border-radius:12px;padding:6px;text-align:center;font-weight:700;font-size:13px}
+.hs .stars{display:flex;justify-content:center;gap:2px;margin-top:4px}
+.hs .stars svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
+.hs .note{margin-bottom:14px}.hs .lines{border-bottom:1.5px solid var(--rule);height:26px}
+.hs .foot{font-size:11px;color:var(--muted);margin-top:12px}`;
+try{const hst=document.createElement("style");hst.textContent=HS_CSS;document.head.appendChild(hst);}catch(e){}
+function sheetBody(c){
+  const s=stepsOf(c)[c.currentStep-1]; const w=homeWords(c);
+  const star=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>`;
+  return `<div class="hs">
+  <div class="top"><div><p class="brand">Ants in the Pants</p><h1>Home practice</h1><p>Step ${s.n} of 10: ${esc(s.title)}</p></div><div class="who"><b>${esc(c.code)}</b>${esc(slab(c.sound))}, from ${esc(fmt(today()))}</div></div>
+  <div class="three">
+   <div class="box pear"><h3>This week</h3><p>${esc(s.home)}</p></div>
+   <div class="box sky"><h3>How to do it</h3><ul><li>You say it, they copy. Then they try it on their own.</li><li>Listen for a smooth sound with the air out the middle. If it sounds slushy, say it slowly together and try again.</li><li>Stop on a good one.</li></ul></div>
+   <div class="box mint"><h3>How long</h3><p>About 5 minutes, 1 to 3 times a day. A story or a game in between is great.</p><p style="margin-top:6px"><b>Tip:</b> ${esc(homeTip(c))}</p></div>
+  </div>
+  ${w.length?`<h2>Words to practise <span style="font-weight:500;color:var(--muted);font-size:13px">Colour a dot each time you say it</span></h2><div class="words">${w.map(x=>`<div class="w"><span class="e">${picFor(x)}</span><b>${esc(x)}</b><span class="ticks"><i></i><i></i><i></i></span></div>`).join("")}</div>`:""}
+  ${c.homeNote?`<div class="box sand note"><h3>Note from your speech pathologist</h3><p>${esc(c.homeNote)}</p></div>`:""}
+  <h2>Our week <span style="font-weight:500;color:var(--muted);font-size:13px">Colour a star for each practice</span></h2>
+  <div class="week">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="day">${d}<div class="stars">${star}${star}${star}</div></div>`).join("")}</div>
+  <h2>Something that went well</h2><div class="lines"></div><div class="lines"></div>
+  <p class="foot">Based on Bowen, C. (2011). Butterfly Procedure. speech-language-therapy.com</p></div>`;
+}
+function sheetText(c){
+  const s=stepsOf(c)[c.currentStep-1]; const w=homeWords(c);
+  return [`Home practice for ${c.code} (${slab(c.sound)})`,`Step ${s.n} of 10: ${s.title}`,"",
+   `This week: ${s.home}`,"",
+   "How to do it:","- You say it, they copy. Then they try it on their own.","- Listen for a smooth sound with the air out the middle. If it sounds slushy, say it slowly together and try again.","- Stop on a good one.","",
+   "How long: about 5 minutes, 1 to 3 times a day. A story or a game in between is great.",`Tip: ${homeTip(c)}`,"",
+   w.length?"Words to practise (3 times each):\n"+w.map(x=>"- "+x).join("\n"):"",
+   c.homeNote?`\nNote: ${c.homeNote}`:""].join("\n").replace(/\n{3,}/g,"\n\n").trim();
+}
+function sheetHTML(c){
+  return `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home practice ${esc(c.code)}</title>
+<style>body{margin:0;background:#fff}.page{max-width:780px;margin:24px auto;padding:0 24px}@page{size:A4;margin:12mm}@media print{.page{margin:0;padding:0;max-width:none}}${HS_CSS}</style></head><body><div class="page">${sheetBody(c)}</div></body></html>`;
+}
+
+function homeTab(c){
+  const s=stepsOf(c)[c.currentStep-1];
+  return `<main class="stack"><div class="row between"><div><h2>Home practice sheet</h2><p class="hint">Step ${s.n}: ${esc(s.title)}. Words come from today’s picks, or the level they’re on.</p></div>
+   <div class="row"><button class="btn primary" type="button" data-act="dlSheet">Download to print</button><button class="btn" type="button" data-act="copySheet">Copy as text</button></div></div>
+   <label class="f" for="homeNote">Note for home (optional)<textarea id="homeNote" name="homenote" data-in="homenote" placeholder="e.g. Great work today! Practise in the car on the way to school.">${esc(c.homeNote||"")}</textarea></label>
+   <section class="card hsprev" aria-label="Preview">${sheetBody(c)}</section>
+   <pre class="sheet" id="sheetTxt" hidden>${esc(sheetText(c))}</pre></main>`;
+}
+function readyTab(c){
+  const r=c.ready||{};
+  return `<main class="stack"><div class="two"><section class="card stack"><h2>Before you start</h2>
+  <div>${READY.map(x=>`<label class="check" for="rd-${x.k}"><input type="checkbox" id="rd-${x.k}" name="rd-${x.k}" data-ch="ready" data-k="${x.k}" ${r[x.k]?"checked":""}><span><b>${esc(x.t)}</b>${x.s?`<br><span class="muted">${esc(x.s)}</span>`:""}</span></label>`).join("")}</div></section>
+  <section class="callout c-mint"><h3>Teaching the tongue position <span class="muted" style="font-weight:500">(Bowen’s “butterfly position”)</span></h3><ul>
+   <li>Tongue as for a held “ee” (peep) or “i” (pip): sides raised like wings, pressing on the teeth.</li>
+   <li>“Floppy wings” let air out the sides. “Strong wings” don’t.</li>
+   <li>The middle of the tongue is the butterfly’s body, with a groove down it.</li>
+   <li>The groove is for shooting the air straight out the front. Use your hands to show wings up and a straight shot of air.</li>
+   <li>Fade the imagery as /s/ becomes natural. Nobody speaks naturally in a forced butterfly position.</li>
+   <li>No non-speech oral motor exercises, straws or whistles needed.</li>
+   ${["sh","zh","ch","dg"].includes(c.sound)?`<li>For sh, zh, ch and j the wings-up shape is the same, with rounded lips, the tongue a touch further back and a slightly wider groove.</li>`:""}</ul></section></div>
+  <div class="row"><button class="btn" type="button" data-act="view" data-step="${c.currentStep}">Back to step ${c.currentStep}</button></div></main>`;
+}
+function settingsTab(c){
+  return `<main class="stack"><section class="card stack"><h2>Client</h2>
+   <div class="cols2">
+    <label class="f" for="cCode">Code<input type="text" id="cCode" name="code" data-in="code" value="${esc(c.code)}" maxlength="24" autocomplete="off"></label>
+    <label class="f" for="cSound">Target sound<select id="cSound" name="sound" data-ch="sound">${SOUNDS.map(s=>`<option value="${s}" ${s===c.sound?"selected":""}>${esc(slab(s))}</option>`).join("")}</select></label>
+    <label class="f" for="cStart">Start date<input type="date" id="cStart" name="start" data-ch="started" value="${esc(c.started)}"></label>
+   </div>
+   <p class="hint">Changing the target sound switches the step wording and word lists. Logged sessions stay against the same step numbers. For a child working on two sounds, add a second client record (e.g. “JS-07 ch”).</p>
+   <h3>Your move-on criterion</h3><p class="hint">Bowen gives no percentage. Set the one you use, and the tracker will prompt you when the current step meets it.</p>
+   <div class="cols2">
+    <label class="f" for="cThr">Independent accuracy (%)<input type="number" id="cThr" name="thr" inputmode="numeric" data-ch="thr" min="50" max="100" step="5" value="${c.settings.thr}"></label>
+    <label class="f" for="cN">Consecutive sessions<input type="number" id="cN" name="n" inputmode="numeric" data-ch="n" min="1" max="5" value="${c.settings.n}"></label>
+    <label class="f" for="cMin">Minimum independent trials per session<input type="number" id="cMin" name="min" inputmode="numeric" data-ch="min" min="1" max="100" value="${c.settings.min}"></label>
+    <label class="f" for="cUp">Correct in a row to move up a level<input type="number" id="cUp" name="up" inputmode="numeric" data-ch="up" min="1" max="20" value="${c.settings.up||5}"></label>
+    <label class="f" for="cDown">Misses in a row to drop back a level<input type="number" id="cDown" name="down" inputmode="numeric" data-ch="down" min="1" max="10" value="${c.settings.down||2}"></label>
+   </div></section>
+   <div class="row"><button class="btn danger" type="button" data-act="delClient">${S.confirmDel==="client"?"Confirm: delete "+esc(c.code)+" and all sessions":"Delete client"}</button>${S.confirmDel==="client"?`<button class="btn" type="button" data-act="cancelDel">Cancel</button>`:""}</div></main>`;
+}
+function cite(){
+  return `<p class="cite">The /s/ steps, guidance and core word lists are from Bowen, C. (2011). <a href="https://www.speech-language-therapy.com/clinical-topics/butterfly-procedure#ten-easy-we-hope-steps" target="_blank" rel="noopener">Butterfly Procedure</a>. speech-language-therapy.com (paraphrased). She says the same procedure applies to /z/, sh, zh, ch and j but only writes out /s/, so the steps for those sounds are adapted here. The word bank includes her worksheet words plus many added ones. Error codes, cue levels and the move-on criterion are clinician additions.</p>`;
+}
+
+/* ---------- events ---------- */
+function setActive(id){S.active=id;S.view=null;S.confirmDel=false;S.bankSound=null;S.bankFilter="all";S.bankQ="";lsSet("bt-active",id);loadDraft();}
+function upd(c,fn){fn(c);S.clients[c.id]=c;save(c);render();}
+
+$app.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b) return;
+  const act=b.dataset.act; const c=cur();
+  if(b.tagName==="A") e.preventDefault();
+  const ae=document.activeElement; if(ae&&ae!==b&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&$app.contains(ae)) ae.blur();
+  switch(act){
+    case "add": S.adding=true; render(); setTimeout(()=>{const i=document.getElementById("newCode");if(i)i.focus();},0); break;
+    case "cancelAdd": S.adding=false; render(); break;
+    case "example": {const x=exampleClient(); S.clients[x.id]=x; setActive(x.id); S.adding=false; render(); break;}
+    case "dropExample": delete S.clients[c.id]; S.active=Object.keys(S.clients)[0]||null; if(S.active)loadDraft(); render(); break;
+    case "view": S.view=+b.dataset.step; S.tab="session"; S.ladderOpen=false; render(); window.scrollTo({top:0}); break;
+    case "ladderToggle": S.ladderOpen=!S.ladderOpen; render(); break;
+    case "tab": S.tab=b.dataset.tab; S.confirmDel=false; render(); break;
+    case "setCur": upd(c,x=>{x.currentStep=+b.dataset.step;}); S.draft.step=c.currentStep; keepDraft(); break;
+    case "master": upd(c,x=>{x.steps[b.dataset.step]=Object.assign(x.steps[b.dataset.step]||{},{status:"mastered",date:today()});}); toast("Step "+b.dataset.step+" marked mastered"); break;
+    case "unmaster": upd(c,x=>{const s=x.steps[b.dataset.step]||{};delete s.status;delete s.date;x.steps[b.dataset.step]=s;}); break;
+    case "advance": {const n=c.currentStep; upd(c,x=>{x.steps[n]=Object.assign(x.steps[n]||{},{status:"mastered",date:today()});x.currentStep=Math.min(10,n+1);}); S.view=null; toast("On to step "+c.currentStep); break;}
+    case "route": upd(c,x=>{x.route=b.dataset.route;}); break;
+    case "cue": S.draft.cue=b.dataset.cue; keepDraft(); render(); break;
+    case "trial": {
+      const n=c.currentStep, L=levelsFor(c,n);
+      if(!L.length){S.draft.trials.push({r:b.dataset.r,c:S.draft.cue}); keepDraft(); render(); break;}
+      const st=lvState(c,n), lv=L[st.i], up=c.settings.up||5, down=c.settings.down||2, ok=b.dataset.r==="ok";
+      S.draft.trials.push({r:b.dataset.r,c:lv.cue,l:lv.id,w:lvItem(lv),p:{i:st.i,run:st.run,miss:st.miss,pos:S.pos[lv.id]||0}}); keepDraft();
+      S.pos[lv.id]=((S.pos[lv.id]||0)+1)%lv.items.length;
+      if(ok){st.run++;st.miss=0;}else{st.miss++;st.run=0;}
+      if(st.run>=up){ if(st.i<L.length-1){st.i++;st.run=0;st.miss=0;toast(`Level ${st.i+1}: ${L[st.i].short}`);} else {st.run=0;st.done=false;finishStep(c);break;} }
+      else if(st.miss>=down){ if(st.i>0){st.i--;toast(`Back to level ${st.i+1}: ${L[st.i].short}`);} else toast("Model it again and slow it down"); st.run=0;st.miss=0; }
+      saveSoon(c); render(); break;}
+    case "undo": {const t=S.draft.trials.pop(); if(t&&t.p&&t.l){const n=c.currentStep, st=lvState(c,n); st.i=t.p.i; st.run=t.p.run; st.miss=t.p.miss; const L=levelsFor(c,n); if(L[t.p.i]) S.pos[L[t.p.i].id]=t.p.pos; saveSoon(c);} keepDraft(); render(); break;}
+    case "kidOpen": S.kid=true; render(); break;
+    case "pgOpen": S.pg=pgNew(pgDefault(c),"say"); render(); break;
+    case "pgClose": S.pg=null; render(); break;
+    case "pgSet": S.pg=pgNew(b.dataset.s,S.pg.mode); render(); break;
+    case "pgMode": S.pg=pgNew(S.pg.set,b.dataset.m); render(); if(S.pg.mode==="listen") pgSay(S.pg.rounds[0].t); break;
+    case "pgAgain": S.pg=pgNew(S.pg.set,S.pg.mode); render(); if(S.pg.mode==="listen") pgSay(S.pg.rounds[0].t); break;
+    case "pgSay": pgSay(S.pg.rounds[S.pg.i].t); break;
+    case "pgPick": {const g=S.pg; if(!g||g.fb) break; const r=g.rounds[g.i]; const w=b.dataset.w; const ok=w===r.t;
+      g.fb={w,ok}; g.res.push({t:r.t,heard:w,ok}); render();
+      setTimeout(()=>{if(S.pg!==g) return; g.fb=null; g.i++; if(g.i>=g.rounds.length) g.done=true; render(); if(!g.done&&g.mode==="listen") pgSay(g.rounds[g.i].t);},ok?900:1600); break;}
+    case "pgLog": {const g=S.pg; g.res.forEach(r=>S.draft.trials.push({r:r.ok?"ok":"O",c:"i",w:r.t})); keepDraft(); toast(`Added ${g.res.length} trials`); S.pg=null; render(); break;}
+    case "kidClose": S.kid=false; render(); break;
+    case "kidNext": {const L=levelsFor(c,c.currentStep), lv=L[lvState(c,c.currentStep).i]; if(lv) S.pos[lv.id]=((S.pos[lv.id]||0)+1)%lv.items.length; render(); break;}
+    case "lvPick": {const st=lvState(c,c.currentStep); st.i=+b.dataset.i; st.run=0; st.miss=0; st.done=false; saveSoon(c); render(); break;}
+    case "itemPick": {const L=levelsFor(c,c.currentStep), lv=L[lvState(c,c.currentStep).i]; if(lv){S.pos[lv.id]=+b.dataset.i;} render(); break;}
+    case "stim": {const w=b.dataset.w,i=S.draft.stimuli.indexOf(w); if(i>=0)S.draft.stimuli.splice(i,1); else S.draft.stimuli.push(w); keepDraft(); syncPicks(w,i<0); break;}
+    case "clearPicks": S.draft.stimuli=[]; keepDraft(); syncPicks(null,false); break;
+    case "bankSound": S.bankSound=b.dataset.s; S.bankFilter="all"; render(); break;
+    case "bankFilter": S.bankFilter=b.dataset.g; render(); break;
+    case "copyList": {const q=(S.bankQ||"").trim().toLowerCase(); const ws=bankFlat(b.dataset.id).filter(w=>!q||w.toLowerCase().includes(q)); const t=ws.join(ws.some(w=>/\s/.test(w))?"\n":", ");
+      try{navigator.clipboard.writeText(t).then(()=>toast("Copied "+ws.length+" items"),()=>toast("Copying isn’t available in this view."));}catch(err){toast("Copying isn’t available in this view.");} break;}
+    case "delWord": upd(c,x=>{const s=viewStep();x.custom[s]=(x.custom[s]||[]).filter(w=>w!==b.dataset.w);}); break;
+    case "clearDraft": S.draft={date:today(),cue:"i",trials:[],stimuli:[],notes:"",home:true,phrase:"",step:c.currentStep}; keepDraft(); render(); break;
+    case "saveSession": {
+      const d=S.draft; const sess={id:uid(),date:d.date||today(),step:c.currentStep,trials:d.trials.slice(),stimuli:d.stimuli.slice(),notes:d.notes||"",home:!!d.home};
+      upd(c,x=>{x.sessions.push(sess);x.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);});
+      S.draft={date:today(),cue:"i",trials:[],stimuli:sess.stimuli.slice(),notes:"",home:true,phrase:"",step:c.currentStep}; keepDraft();
+      toast("Session saved"); render(); break;}
+    case "delSess": if(S.confirmDel===b.dataset.id){upd(c,x=>{x.sessions=x.sessions.filter(s=>s.id!==b.dataset.id);});S.confirmDel=false;toast("Session deleted");}else{S.confirmDel=b.dataset.id;render();} break;
+    case "delClient": if(S.confirmDel==="client"){const id=c.id;delete S.clients[id];delete S.unsaved[id];if(!c.example&&S.mode==="live")colRef().doc(id).delete().catch(()=>toast("Couldn’t delete. Try again."));S.active=Object.keys(S.clients)[0]||null;if(S.active)loadDraft();S.confirmDel=false;S.tab="session";render();toast("Client deleted");}else{S.confirmDel="client";render();} break;
+    case "cancelDel": S.confirmDel=false; render(); break;
+    case "copySheet": {const t=sheetText(c); const done=()=>toast("Copied"); try{navigator.clipboard.writeText(t).then(done,()=>selectSheet());}catch(err){selectSheet();} break;}
+    case "dlSheet": download(`home-practice-${c.code.replace(/[^\w-]+/g,"_")}-step${c.currentStep}.html`,sheetHTML(c)); break;
+    case "csv": download(`ants-in-the-pants-${c.code.replace(/[^\w-]+/g,"_")}-sessions.csv`,csv(c)); break;
+  }
+});
+function syncPicks(w,on){
+  document.querySelectorAll('[data-act="stim"]').forEach(el=>{if(w===null||el.dataset.w===w)el.setAttribute("aria-pressed",on?"true":"false");});
+  const pk=document.getElementById("picks"); if(pk) pk.innerHTML=picksHTML(pk.dataset.hint==="1");
+}
+function selectSheet(){const el=document.getElementById("sheetTxt");if(!el)return;el.hidden=false;const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selected. Press Ctrl/Cmd+C to copy");}
+async function download(name,data){
+  if(!S.dl){toast("Downloads aren’t available in this view.");return;}
+  try{await S.dl.save({filename:name,data});toast("Saved");}
+  catch(e){if(e&&e.code==="declined")return; if(e&&e.code==="rate_limited"){toast("A save is already open.");return;} toast("Couldn’t save the file here.");}
+}
+function csv(c){
+  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const rows=[["client","sound","date","step","trials","correct","pct_correct","indep_trials","indep_correct","pct_indep","lateral","palatal","dental","other","stimuli","notes"]];
+  c.sessions.forEach(s=>{const st=stats(s.trials);rows.push([c.code,c.sound,s.date,s.step,st.t,st.ok,st.pct,st.it,st.iok,st.ipct,st.err.L,st.err.P,st.err.D,st.err.O,(s.stimuli||[]).join("; "),s.notes]);});
+  return rows.map(r=>r.map(q).join(",")).join("\n");
+}
+
+$app.addEventListener("change",e=>{
+  const t=e.target; const k=t.dataset.ch; if(!k) return; const c=cur();
+  if(k==="client"){setActive(t.value);render();return;}
+  if(k==="date"){S.draft.date=t.value;keepDraft();return;}
+  if(k==="home"){S.draft.home=t.checked;keepDraft();return;}
+  if(k==="ready"){upd(c,x=>{x.ready=x.ready||{};x.ready[t.dataset.k]=t.checked;});return;}
+  if(k==="sound"||k==="started"){upd(c,x=>{x[k]=t.value;});return;}
+  if(k==="thr"||k==="n"||k==="min"||k==="up"||k==="down"){const v=parseInt(t.value,10);if(!isNaN(v)&&v>0)upd(c,x=>{x.settings[k]=v;});return;}
+});
+$app.addEventListener("input",e=>{
+  const t=e.target; const k=t.dataset.in; if(!k) return; const c=cur();
+  if(k==="bankq"){S.bankQ=t.value;const g=document.getElementById("bankGrid");if(g)g.innerHTML=bankGridHTML(bankSnd());return;}
+  if(k==="notes"){S.draft.notes=t.value;keepDraft();}
+  if(k==="code"&&t.value.trim()){c.code=t.value.trim();saveSoon(c);}
+  if(k==="homenote"){c.homeNote=t.value;saveSoon(c);return;}
+  if(k==="stepnote"){const n=t.dataset.step;c.steps[n]=c.steps[n]||{};c.steps[n].notes=t.value;saveSoon(c);}
+});
+$app.addEventListener("submit",e=>{
+  e.preventDefault(); const f=e.target.dataset.form; const c=cur();
+  if(f==="add"){
+    const code=document.getElementById("newCode").value.trim(); if(!code) return;
+    const x=newClient(code,document.getElementById("newSound").value,document.getElementById("newStart").value);
+    S.clients[x.id]=x; S.adding=false; setActive(x.id); S.tab="ready"; save(x); document.activeElement.blur(); render(); toast("Client added. Start with the readiness check.");
+  }
+  if(f==="word"){
+    const i=document.getElementById("newWord"); const w=i.value.trim(); if(!w) return;
+    const s=viewStep(); c.custom=c.custom||{}; c.custom[s]=(c.custom[s]||[]); if(!c.custom[s].includes(w))c.custom[s].push(w);
+    i.value=""; save(c); i.blur(); render(); setTimeout(()=>{const n=document.getElementById("newWord");if(n)n.focus();},0);
+  }
+  if(f==="phrase"){
+    const v=document.getElementById("phr").value; S.draft.phrase=v; keepDraft();
+    document.getElementById("phrOut").innerHTML=phraseOut(v);
+  }
+});
+
+/* ---------- boot ---------- */
+function bootDemo(){S.mode="demo";const x=exampleClient();S.clients={[x.id]:x};setActive(x.id);render();}
+render();
+(async function(){
+  const cl=window.claude;
+  if(!cl||!cl.use){bootDemo();return;}
+  let db=null,user=null;
+  try{[db,user,S.dl]=await Promise.all([cl.use("db"),cl.use("user"),cl.use("downloads")]);}catch(e){}
+  const id=user?await user.id():null;
+  if(!db||!id){bootDemo();return;}
+  S.db=db;S.uid=id;
+  let first=true;
+  const guard=setTimeout(()=>{if(S.mode==="loading"){S.mode="live";render();}},8000);
+  try{
+  colRef().onSnapshot(snap=>{
+    clearTimeout(guard);
+    const ex=Object.values(S.clients).filter(c=>c.example);
+    const next={}; snap.docs.forEach(d=>{const v=d.exists&&d.data();if(v&&v.id&&v.sessions)next[d.id]=clone(v);});
+    Object.values(S.unsaved).forEach(c=>{next[c.id]=c;});
+    ex.forEach(c=>next[c.id]=c);
+    S.clients=next; S.mode="live";
+    if(first){first=false;const a=lsGet("bt-active");const ids=Object.keys(next);S.active=next[a]?a:(ids[0]||null);if(S.active)loadDraft();}
+    else if(S.active&&!S.clients[S.active]){S.active=Object.keys(S.clients)[0]||null;if(S.active)loadDraft();}
+    render();
+  },err=>{if(err&&err.code==="revoked"){bootDemo();}else{toast("Lost connection to your saved clients. Reload to retry.");}});
+  }catch(e){clearTimeout(guard);bootDemo();}
+})();
+})();
+</script>
+
+</body>
+</html>
